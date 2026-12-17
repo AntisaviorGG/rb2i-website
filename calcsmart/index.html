@@ -1,0 +1,1547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>CalcSmart — Calculator by RB2I LLC</title>
+<script>
+  /* =====================================================================
+     Google AdSense — RB2I LLC
+     THE publisher-ID setting for this page. Every ad placement below
+     reads its data-ad-client from this one constant, and the AdSense
+     loader is requested with it. Verified from RB2I's AdSense account,
+     Dec 17, 2026 (same publisher number as the app's AdMob account).
+     ===================================================================== */
+  var ADSENSE_PUBLISHER_ID = "ca-pub-1437514593509841";
+</script>
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root{
+    --bg:#eef1f4; --surface:#ffffff; --surface2:#e3e9ee; --ink:#14202b; --ink2:#4a5a68;
+    --line:#c9d4dd; --accent:#0e7c6b; --accent-ink:#ffffff; --accent-soft:#d9efe9;
+    --calc-bg:#17242f; --calc-screen:#0c161f; --calc-screen-ink:#7ef0c9; --calc-screen-dim:#4d7a6c;
+    --key:#24384a; --key-ink:#eaf2f8; --key-op:#0e7c6b; --key-eq:#e8862e; --key-fn:#31485e;
+    --warn-bg:#fdf3e3; --warn-line:#e8c88a; --warn-ink:#6b4d12;
+    --good:#0e7c6b; --bad:#c0392b;
+    --shadow:0 18px 44px rgba(20,32,43,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d141b; --surface:#16222d; --surface2:#1d2d3b; --ink:#e8f0f6; --ink2:#9db2c2;
+      --line:#2c4256; --accent:#2bb79b; --accent-ink:#06231c; --accent-soft:#173d34;
+      --calc-bg:#101c26; --calc-screen:#08111a; --calc-screen-ink:#7ef0c9; --calc-screen-dim:#4d7a6c;
+      --key:#22374a; --key-ink:#eaf2f8; --key-op:#0e7c6b; --key-eq:#e8862e; --key-fn:#2c465e;
+      --warn-bg:#2b2110; --warn-line:#6b551f; --warn-ink:#f0d48a;
+      --good:#2bb79b; --bad:#ff8f7a;
+      --shadow:0 18px 44px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased;padding-bottom:96px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0}
+  a{color:var(--accent)}
+  /* ---------- hero ---------- */
+  .hero{padding:44px 0 10px}
+  .hero-grid{display:grid;grid-template-columns:1fr 400px;gap:44px;align-items:start}
+  @media (max-width:860px){.hero-grid{grid-template-columns:1fr}}
+  .hero h1{font-size:clamp(2.4rem,6vw,3.6rem);letter-spacing:-.01em}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero .lede{font-size:1.13rem;color:var(--ink2);margin:16px 0 0;max-width:34rem}
+  .hero-points{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px}
+  .hero-points li{display:flex;gap:12px;align-items:flex-start;font-size:.98rem}
+  .hero-points .dot{flex:none;width:26px;height:26px;border-radius:8px;background:var(--accent-soft);
+    color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.85rem;margin-top:1px}
+  .hero-points strong{display:block}
+  .hero-points span{color:var(--ink2)}
+  .app-note{margin-top:26px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:.93rem;color:var(--ink2)}
+  .app-note strong{color:var(--ink)}
+  /* ---------- calculator ---------- */
+  .calc{background:var(--calc-bg);border-radius:22px;padding:18px;box-shadow:var(--shadow);position:sticky;top:16px}
+  @media (max-width:860px){.calc{position:static}}
+  .calc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+  .calc-brand{color:#8fa9bd;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+  .modes{display:flex;background:rgba(255,255,255,.07);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+  .modes button{border:0;background:transparent;color:#b9cdd9;font:inherit;font-size:.8rem;font-weight:600;
+    padding:6px 11px;border-radius:999px;cursor:pointer;min-height:2rem}
+  .modes button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .screen{background:var(--calc-screen);border-radius:14px;padding:16px 18px 13px;min-height:118px;
+    display:flex;flex-direction:column;justify-content:flex-end;text-align:right;overflow:hidden}
+  .screen .expr{color:var(--calc-screen-dim);font-size:.95rem;min-height:1.4em;word-break:break-all;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  .screen .value{color:var(--calc-screen-ink);font-size:2.35rem;font-weight:600;line-height:1.1;word-break:break-all;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  .screen .value.err{color:#ff8f7a;font-size:1.3rem}
+  .screen .live{color:var(--calc-screen-dim);font-size:1rem;min-height:1.35em;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  .screen .live b{color:var(--calc-screen-ink);font-weight:600}
+  .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .keys.sci{grid-template-columns:repeat(5,1fr)}
+  .keys button{border:0;border-radius:12px;background:var(--key);color:var(--key-ink);
+    font:inherit;font-size:1.12rem;font-weight:600;padding:13px 4px;cursor:pointer;min-height:3.1rem;
+    transition:transform .05s ease, filter .1s ease}
+  .keys button:active{transform:scale(.96);filter:brightness(1.25)}
+  .keys button.fn{background:var(--key-fn);font-size:.92rem;color:#bcd2e2}
+  .keys button.op{background:var(--key-op);color:#fff}
+  .keys button.eq{background:var(--key-eq);color:#fff}
+  .keys button:focus-visible,.modes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .sci-keys{display:none}
+  .calc.sci-on .sci-keys{display:grid}
+  .graph-panel,.prog-panel{display:none;margin-top:14px}
+  .calc.graph-on .graph-panel{display:block}
+  .calc.graph-on .keys,.calc.prog-on .keys{display:none}
+  .graph-panel label{color:#8fa9bd;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px}
+  .graph-row{display:flex;gap:8px}
+  .graph-row input{flex:1;background:var(--calc-screen);border:1px solid #2c4256;border-radius:10px;color:var(--calc-screen-ink);
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1rem;padding:10px 12px;min-width:0}
+  .graph-row button{border:0;border-radius:10px;background:var(--key-eq);color:#fff;font:inherit;font-weight:700;padding:10px 16px;cursor:pointer}
+  #graphCanvas{width:100%;height:230px;background:var(--calc-screen);border-radius:12px;margin-top:10px;display:block}
+  .graph-hint{color:#7d97ab;font-size:.8rem;margin-top:8px}
+  /* programmer panel (ported from ProgrammerCalculatorView) */
+  .calc.prog-on .prog-panel{display:block}
+  .prog-readout{background:var(--calc-screen);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+  .prog-readout .prow{display:flex;gap:12px;align-items:baseline;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .prog-readout .plab{flex:none;width:38px;color:var(--accent);font-size:.72rem;font-weight:800;letter-spacing:.08em}
+  .prog-readout .pval{color:var(--calc-screen-ink);font-size:1.02rem;font-weight:600;word-break:break-all}
+  .prog-readout .pval.dim{color:var(--calc-screen-dim);font-size:.85rem}
+  .prog-bases{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .prog-bases button{border:0;border-radius:10px;background:var(--key-fn);color:#bcd2e2;font:inherit;
+    font-size:.82rem;font-weight:800;padding:9px 4px;cursor:pointer;min-height:2.6rem}
+  .prog-bases button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .prog-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .prog-keys button{border:0;border-radius:10px;background:var(--key);color:var(--key-ink);font:inherit;
+    font-size:.95rem;font-weight:700;padding:11px 4px;cursor:pointer;min-height:2.9rem}
+  .prog-keys button:disabled{opacity:.25;cursor:default}
+  .prog-keys button.opk{background:var(--key-fn);color:#bcd2e2;font-size:.85rem}
+  .prog-eq{width:100%;margin-top:8px;border:0;border-radius:10px;background:var(--key-eq);color:#fff;
+    font:inherit;font-size:1.1rem;font-weight:800;padding:11px;cursor:pointer;min-height:3rem}
+  .history{margin-top:14px;border-top:1px solid rgba(255,255,255,.09);padding-top:10px;max-height:132px;overflow:auto}
+  .history h4{margin:0 0 6px;color:#8fa9bd;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+  .history ul{list-style:none;margin:0;padding:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+  .history li{color:#c6d8e4;padding:4px 2px;cursor:pointer;border-radius:6px}
+  .history li:hover{background:rgba(255,255,255,.06)}
+  .history li b{color:var(--calc-screen-ink);font-weight:600}
+  .history .empty{color:#5f7688;cursor:default}
+  .history .empty:hover{background:none}
+  /* ---------- sections ---------- */
+  section.block{padding:52px 0 6px}
+  .sec-head{max-width:44rem}
+  .sec-head h2{font-size:clamp(1.7rem,4vw,2.3rem)}
+  .sec-head p{color:var(--ink2);margin:12px 0 0;font-size:1.02rem}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:28px}
+  @media (max-width:760px){.grid3,.grid2{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .card h3{font-size:1.12rem;margin-bottom:8px}
+  .card p{margin:0;color:var(--ink2);font-size:.96rem}
+  .card .tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+    background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;margin-bottom:12px}
+  .timeline{margin-top:28px;border-left:3px solid var(--accent-soft);padding-left:24px;display:grid;gap:26px}
+  .timeline .step h3{font-size:1.08rem}
+  .timeline .step p{margin:6px 0 0;color:var(--ink2);font-size:.97rem;max-width:44rem}
+  .timeline .when{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .edu-list{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px}
+  .edu-list li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .edu-list strong{display:block;margin-bottom:4px}
+  .edu-list p{margin:0;color:var(--ink2);font-size:.96rem}
+  /* ---------- legal ---------- */
+  .legal{margin-top:56px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:30px 30px 10px}
+  @media (max-width:600px){.legal{padding:22px 18px 4px}}
+  .legal h2{font-size:1.6rem}
+  .legal .updated{color:var(--ink2);font-size:.88rem;margin-top:6px}
+  .legal details{border-top:1px solid var(--line);padding:6px 0}
+  .legal details:first-of-type{margin-top:18px}
+  .legal summary{cursor:pointer;font-weight:700;font-size:1.02rem;padding:12px 2px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .legal summary::-webkit-details-marker{display:none}
+  .legal summary::after{content:"+";color:var(--accent);font-size:1.3rem;font-weight:700;flex:none}
+  .legal details[open ] summary::after{content:"–"}
+  .legal .body{padding:2px 2px 18px;color:var(--ink2);font-size:.94rem}
+  .legal .body p{margin:0 0 10px}
+  .legal .body ul{margin:0 0 10px;padding-left:20px}
+  .legal .body li{margin-bottom:5px}
+  .legal .body strong{color:var(--ink)}
+  .callout{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);
+    border-radius:12px;padding:14px 16px;font-size:.92rem;margin:0 0 14px}
+  /* ---------- ads (Google AdSense placements) ---------- */
+  .ad-slot{margin:22px 0;border:1.5px dashed #9ab0be;background:linear-gradient(180deg,#f7fafc,#eef3f6);border-radius:14px;overflow:hidden;text-align:center;color:var(--ink2)}
+  @media (prefers-color-scheme: dark){.ad-slot{background:#121e29;border-color:#355066}}
+  .ad-label{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800;padding:7px 10px 0;color:#7a8f9e}
+  .ad-body{padding:10px 16px 14px}
+  .ad-body strong{display:block;font-size:1.02rem;color:var(--ink);font-family:Georgia,serif}
+  .ad-body p{margin:4px 0 0;font-size:.88rem}
+  .ad-body a{display:inline-block;margin-top:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:.88rem;padding:9px 16px;border-radius:999px}
+  .ad-slot ins.adsbygoogle{display:block;min-height:60px}
+  .ad-leader{min-height:110px}.ad-rect{min-height:250px;display:flex;flex-direction:column;justify-content:center}.ad-banner{min-height:84px}
+  .ad-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.ad-grid{grid-template-columns:1fr}}
+  .sticky-ad{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .sticky-ad small{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:.62rem;font-weight:800;color:var(--ink2)}
+  .sticky-ad strong{font-size:.95rem}
+  .sticky-ad button{border:0;background:var(--surface2);width:36px;height:36px;border-radius:50%;font-size:1.1rem;cursor:pointer;flex:none}
+  /* ---------- tools ---------- */
+  .tool{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .tool h3{margin-bottom:10px}.tool label{font-size:.82rem;font-weight:700;display:block;margin:10px 0 4px}
+  .tool input,.tool select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+  .tool .result{margin-top:14px;background:var(--accent-soft);border-radius:10px;padding:12px;font-weight:700}
+  .tool .result .rrow{display:flex;justify-content:space-between;gap:14px;padding:3px 0;font-weight:600}
+  .tool .result .rrow span:first-child{color:var(--ink2);font-weight:600}
+  .tool .result .big{font-size:1.35rem;font-weight:800}
+  .tool .err{color:var(--bad);font-weight:700}
+  .tool table.years{width:100%;border-collapse:collapse;margin-top:12px;font-size:.88rem;font-variant-numeric:tabular-nums}
+  .tool table.years th,.tool table.years td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+  .tool table.years th:first-child,.tool table.years td:first-child{text-align:left}
+  .tool .scrollbox{max-height:260px;overflow:auto}
+  .tool .gobtn{margin-top:14px;width:100%;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);
+    font:inherit;font-weight:800;padding:12px;cursor:pointer}
+  /* practice test */
+  .quiz{margin-top:14px}
+  .quiz .qprog{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+  .quiz .qprompt{font-size:1.25rem;font-weight:700;margin:8px 0 14px;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
+  .quiz .choices{display:grid;gap:9px}
+  .quiz .choices button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;
+    font:inherit;font-weight:600;text-align:left;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:center}
+  .quiz .choices button .letter{flex:none;width:26px;height:26px;border-radius:7px;background:var(--surface2);
+    display:grid;place-items:center;font-size:.8rem;font-weight:800}
+  .quiz .choices button.right{border-color:var(--good);background:var(--accent-soft)}
+  .quiz .choices button.wrong{border-color:var(--bad);background:rgba(192,57,43,.1)}
+  .quiz .choices button:disabled{cursor:default;opacity:.92}
+  .quiz .explain{display:none;margin-top:12px;background:var(--accent-soft);border-radius:10px;padding:12px;font-size:.93rem}
+  .quiz .explain.show{display:block}
+  .quiz .nextbtn{display:none;margin-top:12px;width:100%;border:0;border-radius:10px;background:var(--key-eq,#e8862e);
+    background:#e8862e;color:#fff;font:inherit;font-weight:800;padding:12px;cursor:pointer}
+  .quiz .nextbtn.show{display:block}
+  .quiz .score{font-size:1.3rem;font-weight:800;text-align:center;padding:10px 0 2px}
+  /* study catalog */
+  .catalog-list{display:grid;gap:10px;margin-top:16px}
+  .catalog-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .catalog-item .q{font-weight:700}
+  .catalog-item .a{color:var(--ink2);font-size:.94rem;margin-top:3px}
+  .catalog-item .a b{color:var(--ink)}
+  /* donations */
+  .donate{margin-top:52px;background:#0f2a24;color:#eafff8;border-radius:20px;padding:32px 28px;text-align:center}
+  .donate h2{color:#fff;font-size:clamp(1.7rem,4vw,2.3rem)} .donate p{color:#bfe9db;max-width:42rem;margin:12px auto 0}
+  .donate-amounts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 8px}
+  .donate-amounts a,.donate-amounts button{background:#fff;color:#0f2a24;border:0;text-decoration:none;font:inherit;font-weight:800;padding:12px 20px;border-radius:999px;cursor:pointer}
+  .donate-amounts .primary{background:#e8862e;color:#fff}
+  .donate-note{font-size:.85rem;color:#9fd8c6}
+  /* ---------- footer ---------- */
+  footer{margin-top:52px;border-top:1px solid var(--line);padding:26px 0 34px}
+  .foot{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;justify-content:space-between}
+  .foot .brandline{font-size:.92rem;color:var(--ink2)}
+  .foot .brandline strong{color:var(--ink)}
+  .foot nav{display:flex;flex-wrap:wrap;gap:6px 22px}
+  .foot nav a{font-size:.92rem;font-weight:600;text-decoration:none;padding:6px 2px}
+  .foot nav a:hover{text-decoration:underline}
+  .foot .small{width:100%;font-size:.82rem;color:var(--ink2);margin-top:6px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- ================= HERO + CALCULATOR ================= -->
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <h1>Calc<em>Smart</em></h1>
+        <p class="lede">The <strong>fully functional, 100% free</strong> web version of the actual CalcSmart app from RB2I LLC — ported from the app's own code: standard &amp; scientific calculator with a live auto-answer row, graphing, a programmer mode with bases and bitwise operations, compound interest, probability, practice tests, and the full unit converter. No paywall, no sign-up, no API key.</p>
+        <ul class="hero-points">
+          <li><span class="dot">fx</span><div><strong>Scientific functions</strong><span>Trigonometry, logarithms (ln, log₁₀, log₂), powers, roots, factorials, hyperbolics, memory keys, and constants — the app's full scientific set.</span></div></li>
+          <li><span class="dot">⌒</span><div><strong>Graphing &amp; programmer modes</strong><span>Plot any function of x, or switch to BIN / OCT / DEC / HEX with AND, OR, XOR, NOR, NOT and shifts — the same modes as the app.</span></div></li>
+          <li><span class="dot">≡</span><div><strong>Finance, probability &amp; practice</strong><span>Compound interest with a year-by-year table, a four-mode probability calculator, and 10-question practice tests built from your own problem — all included, all free.</span></div></li>
+          <li><span class="dot">✓</span><div><strong>Private by design</strong><span>No account, no sign-in, and nothing you type leaves this page. Every calculation happens on your own device.</span></div></li>
+        </ul>
+        <div class="app-note">
+          <strong>Free forever — supported by ads &amp; donations:</strong> Every feature on this page is unlocked and free. Ads keep it free for students, and optional donations at the bottom help RB2I LLC keep building. The iPhone app is also free on the App Store. This web version uses <strong>no API keys</strong> and makes no keyed API calls — everything calculates locally in your browser. (The app's AI answer and AI statistics features stay in the app, because they are the parts that need a keyed API.)
+        </div>
+        <!-- AD: Top Leaderboard — Google AdSense (publisher ID set from ADSENSE_PUBLISHER_ID) -->
+        <div class="ad-slot ad-leader" role="complementary" aria-label="Advertisement"><div class="ad-label">Advertisement · Google AdSense · Leaderboard 728×90</div><ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins><div class="ad-body"><strong>Reach students where they learn</strong><p>AdSense ad space — your education, study-tool or back-to-school message here.</p><a href="#support">Support Free Learning</a></div></div>
+      </div>
+
+      <!-- Calculator -->
+      <div class="calc" id="calc" aria-label="CalcSmart calculator">
+        <div class="calc-top">
+          <span class="calc-brand">CalcSmart</span>
+          <div class="modes" role="group" aria-label="Calculator mode">
+            <button type="button" id="modeStd" aria-pressed="true">Standard</button>
+            <button type="button" id="modeSci" aria-pressed="false">Scientific</button>
+            <button type="button" id="modeGraph" aria-pressed="false">Graph</button>
+            <button type="button" id="modeProg" aria-pressed="false">Prog</button>
+          </div>
+        </div>
+        <div class="screen">
+          <div class="expr" id="expr">&nbsp;</div>
+          <div class="value" id="display">0</div>
+          <div class="live" id="livePreview"></div>
+        </div>
+
+        <div class="graph-panel">
+          <label for="fnInput">Function of x</label>
+          <div class="graph-row">
+            <input id="fnInput" type="text" value="sin(x)" autocomplete="off" spellcheck="false" aria-label="Function to graph, in terms of x" />
+            <button type="button" id="plotBtn">Plot</button>
+          </div>
+          <canvas id="graphCanvas" width="720" height="460"></canvas>
+          <p class="graph-hint">Try: x^2 − 3, cos(x) * x, abs(x), sqrt(x), 2^x. Range: x from −10 to 10.</p>
+        </div>
+
+        <div class="prog-panel" aria-label="Programmer calculator">
+          <div class="prog-readout">
+            <div class="prow"><span class="plab">HEX</span><span class="pval" id="progHex">0</span></div>
+            <div class="prow"><span class="plab">DEC</span><span class="pval" id="progDec">0</span></div>
+            <div class="prow"><span class="plab">OCT</span><span class="pval" id="progOct">0</span></div>
+            <div class="prow"><span class="plab">BIN</span><span class="pval dim" id="progBin">0</span></div>
+            <div class="prow"><span class="plab"></span><span class="pval dim" id="progPending"></span></div>
+          </div>
+          <div class="prog-bases" role="group" aria-label="Input base">
+            <button type="button" data-base="2">BIN</button>
+            <button type="button" data-base="8">OCT</button>
+            <button type="button" data-base="10" aria-pressed="true">DEC</button>
+            <button type="button" data-base="16">HEX</button>
+          </div>
+          <div class="prog-keys" id="progKeys"></div>
+          <button type="button" class="prog-eq" id="progEq">=</button>
+        </div>
+
+        <div class="keys sci-keys" id="sciKeys" aria-label="Scientific keys"></div>
+        <div class="keys" id="stdKeys" aria-label="Calculator keys"></div>
+
+        <div class="history">
+          <h4>History — tap an entry to reuse its result</h4>
+          <ul id="historyList"><li class="empty">Nothing calculated yet.</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AD: Under-calculator wide banner — Google AdSense -->
+  <div class="ad-slot ad-banner" role="complementary" aria-label="Advertisement"><div class="ad-label">Advertisement · Google AdSense · Wide Banner</div><ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins><div class="ad-body"><strong>Your ad here — seen by students, teachers &amp; families every day</strong><p>AdSense placement supporting free education tools from RB2I LLC.</p></div></div>
+
+  <!-- ================= DETAILS ================= -->
+  <section class="block" id="details">
+    <div class="sec-head">
+      <h2>What CalcSmart does</h2>
+      <p>One calculator that grows with the student — and this web version carries the app's real feature set, ported from the CalcSmart source code. The same tool that handles arithmetic in elementary school carries through scientific, programming, and finance work later — no relearning a new app at every level.</p>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <span class="tag">Standard</span>
+        <h3>Everyday arithmetic, done cleanly</h3>
+        <p>Addition, subtraction, multiplication, division, percentages, sign change, and clear entry — with a running expression line and the app's <strong>live auto-answer row</strong>: the result updates as you type, before you ever press equals.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Scientific</span>
+        <h3>The full scientific keypad</h3>
+        <p>sin, cos, tan and their inverses, hyperbolic functions, natural, base-10 and base-2 logarithms, square and cube roots, arbitrary powers, exponentials, factorials, π and e, memory keys (MC / MR / M+ / M−), Ans, and degree/radian awareness.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Graphing</span>
+        <h3>See the function, not just the answer</h3>
+        <p>Plot any function of x on a coordinate grid with axis scaling. Watching a parabola open or a sine wave stretch turns memorized rules into visible patterns students can predict and test.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Programmer</span>
+        <h3>Bases &amp; bitwise operations</h3>
+        <p>The app's programmer mode, ported key for key: simultaneous HEX / DEC / OCT / BIN readouts with grouped bits, entry in any base, and AND, OR, XOR, NOR, NOT, and shift operations on 64-bit values.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Finance</span>
+        <h3>Compound interest, worked month by month</h3>
+        <p>The app's compound interest calculator: starting amount, rate, years, and monthly contributions at five compounding frequencies — with future value, total put in, interest earned, effective annual rate, and a year-by-year breakdown table.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Probability</span>
+        <h3>Four probability modes</h3>
+        <p>Single event with odds for and against; two events (independent or not) with P(A and B), P(A or B), and conditional probability; binomial — exactly / at most / at least k successes; and expected value with a break-even win chance and verdict.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Practice</span>
+        <h3>Practice tests built from your problem</h3>
+        <p>Solve a problem, then turn it into a 10-question A/B/C/D practice test — the app's test builder starts with your problem and ramps up harder variants, each with an explanation and a final score.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Convert</span>
+        <h3>The app's full unit converter</h3>
+        <p>Nine categories — Length, Weight, Temperature, Area, Volume, Speed, Time, Digital, and Energy — with the unit sets from the app's Convert pages, plus tip splitting and percentage tools.</p>
+      </div>
+      <div class="card">
+        <span class="tag">History</span>
+        <h3>A tape you can learn from</h3>
+        <p>Past calculations stay listed with their expressions and results. Tap any result to bring it back into the current calculation — chaining steps the way real problem-solving actually works. Full keyboard support included.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="ad-grid" aria-label="Advertisements">
+    <div class="ad-slot ad-rect" role="complementary" aria-label="Advertisement"><div class="ad-label">Advertisement · Google AdSense · Medium Rectangle 300×250</div><ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins><div class="ad-body"><strong>Study smarter, not harder</strong><p>AdSense placement — notebooks, tutoring, courses &amp; school supplies.</p><a href="#details">Explore CalcSmart</a></div></div>
+    <div class="ad-slot ad-rect" role="complementary" aria-label="Advertisement"><div class="ad-label">Advertisement · Google AdSense · Medium Rectangle 300×250</div><ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins><div class="ad-body"><strong>Back-to-school essentials</strong><p>AdSense placement — this space helps keep CalcSmart 100% free for everyone.</p><a href="#support">Donate Instead</a></div></div>
+  </div>
+
+  <!-- ================= TOOLS (ported from the app) ================= -->
+  <section class="block" id="tools">
+    <div class="sec-head"><h2>The full toolkit — all free, all unlocked</h2><p>Every tool below is ported from the CalcSmart app's own code. No Pro tier on this page: the programmer mode, compound interest, probability, and practice tests that the app gates are open here.</p></div>
+    <div class="grid2">
+      <div class="tool"><h3>Unit Converter</h3>
+        <label for="convCat">Category</label>
+        <select id="convCat"></select>
+        <label for="convVal">Value</label><input id="convVal" type="number" value="1">
+        <label for="convFrom">From</label><select id="convFrom"></select>
+        <label for="convTo">To</label><select id="convTo"></select>
+        <div class="result" id="convResult">—</div>
+      </div>
+
+      <div class="tool"><h3>Compound Interest</h3>
+        <label for="ciPrincipal">Starting amount ($)</label><input id="ciPrincipal" type="number" value="1000">
+        <label for="ciRate">Annual interest rate %</label><input id="ciRate" type="number" value="5">
+        <label for="ciYears">Years</label><input id="ciYears" type="number" value="10">
+        <label for="ciMonthly">Monthly contribution ($, optional)</label><input id="ciMonthly" type="number" value="100">
+        <label for="ciFreq">Compounded</label>
+        <select id="ciFreq"><option value="1">Yearly</option><option value="2">Twice a year</option><option value="4">Quarterly</option><option value="12" selected>Monthly</option><option value="365">Daily</option></select>
+        <label for="ciWhen">Contributions made</label>
+        <select id="ciWhen"><option value="end" selected>End of month</option><option value="start">Start of month</option></select>
+        <div class="result" id="ciResult">—</div>
+        <div class="scrollbox"><table class="years" id="ciTable" aria-label="Year by year breakdown"></table></div>
+      </div>
+
+      <div class="tool"><h3>Probability</h3>
+        <label for="probMode">Mode</label>
+        <select id="probMode">
+          <option value="single">Single event</option>
+          <option value="two">Two events</option>
+          <option value="binomial">Binomial</option>
+          <option value="expected">Expected value</option>
+        </select>
+        <p style="color:var(--ink2);font-size:.9rem;margin:8px 0 0" id="probDesc">Chance of one event: favorable outcomes ÷ total outcomes.</p>
+        <div id="probSingle">
+          <label for="pbFav">Favorable outcomes</label><input id="pbFav" type="number" value="1">
+          <label for="pbTotal">Total possible outcomes</label><input id="pbTotal" type="number" value="6">
+        </div>
+        <div id="probTwo" style="display:none">
+          <label for="pbA">P(A) %</label><input id="pbA" type="number" value="50">
+          <label for="pbB">P(B) %</label><input id="pbB" type="number" value="30">
+          <label for="pbIndep">Are the events independent?</label>
+          <select id="pbIndep"><option value="yes" selected>Independent</option><option value="no">Not independent</option></select>
+          <div id="pbABWrap" style="display:none"><label for="pbAB">P(A and B) %</label><input id="pbAB" type="number" value="10"></div>
+        </div>
+        <div id="probBinomial" style="display:none">
+          <label for="pbN">Number of trials (n)</label><input id="pbN" type="number" value="10">
+          <label for="pbK">Successes (k)</label><input id="pbK" type="number" value="3">
+          <label for="pbP">Chance of success per trial %</label><input id="pbP" type="number" value="50">
+        </div>
+        <div id="probExpected" style="display:none">
+          <label for="pbWinChance">Chance of winning %</label><input id="pbWinChance" type="number" value="40">
+          <label for="pbWinAmt">Amount won ($)</label><input id="pbWinAmt" type="number" value="100">
+          <label for="pbLossAmt">Amount lost ($)</label><input id="pbLossAmt" type="number" value="50">
+        </div>
+        <div class="result" id="probResult">—</div>
+      </div>
+
+      <div class="tool"><h3>Tip &amp; Percentage</h3>
+        <label for="tipBill">Bill ($)</label><input id="tipBill" type="number" value="50">
+        <label for="tipPct">Tip %</label><input id="tipPct" type="number" value="20">
+        <label for="tipPeople">Split between</label><input id="tipPeople" type="number" value="2" min="1">
+        <div class="result" id="tipResult">—</div>
+        <label for="pctOf">What is</label><input id="pctOf" type="number" value="15">
+        <label for="pctVal">% of</label><input id="pctVal" type="number" value="200">
+        <div class="result" id="pctResult">—</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="tool"><h3>Practice Test Builder</h3>
+        <p style="color:var(--ink2);font-size:.93rem;margin:0">Enter a problem you solved — like the app, CalcSmart builds a 10-question A/B/C/D test from it: your problem first, then progressively harder variants, each with an explanation.</p>
+        <label for="ptProblem">Your problem</label><input id="ptProblem" type="text" value="12 × 8 + 6" autocomplete="off" spellcheck="false">
+        <button type="button" class="gobtn" id="ptBuild">Build 10-question test</button>
+        <div class="quiz" id="ptQuiz"></div>
+      </div>
+
+      <div class="tool"><h3>Study Catalog</h3>
+        <p style="color:var(--ink2);font-size:.93rem;margin:0">Entries from the app's built-in offline catalogs — the reference Q&amp;A CalcSmart carries for school subjects, no connection needed. Search the catalog:</p>
+        <label for="catSearch">Search the catalog</label><input id="catSearch" type="text" placeholder="Try “predicate”, “biology”, “sentence”…" autocomplete="off">
+        <div class="catalog-list" id="catList"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ad-slot ad-banner" role="complementary" aria-label="Advertisement"><div class="ad-label">Advertisement · Google AdSense · Large Banner</div><ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins><div class="ad-body"><strong>Heavy AdSense placement supporting free education tools from RB2I LLC</strong><p>Advertising on this page pays the bills so students don't have to.</p></div></div>
+
+  <!-- ================= DEVELOPMENT ================= -->
+  <section class="block" id="development">
+    <div class="sec-head">
+      <h2>Development</h2>
+      <p>CalcSmart is designed, built, and maintained by RB2I LLC, a Florida company based in Miramar. It is one of the company's longest-running products and its most widely used — developed the way good teaching tools have to be: released, used by real students, and improved version after version.</p>
+    </div>
+    <div class="timeline">
+      <div class="step">
+        <span class="when">The idea</span>
+        <h3>A calculator that shows its work</h3>
+        <p>Most calculator apps answer and forget. CalcSmart started from the opposite premise: the expression line, the live auto-answer row, the history tape, and the graph are the product — the answer is just the last line. Every design decision since has protected that visibility.</p>
+      </div>
+      <div class="step">
+        <span class="when">The build</span>
+        <h3>Native first, web second — from the same code</h3>
+        <p>CalcSmart was built first as a native iPhone app (the Calculations project) and published on the Apple App Store as a free download. This web version is a direct port of that code: the programmer calculator's base and bitwise logic, the compound interest month-by-month simulation, the four probability modes, the practice-test builder with its ramped question generation, and the converter's category set are the app's own features, re-implemented to run in any modern browser with no installation.</p>
+      </div>
+      <div class="step">
+        <span class="when">The iterations</span>
+        <h3>Many versions, one direction</h3>
+        <p>The app has moved through many released versions on the App Store, each one refining accuracy, layout, and the function set, with additional calculators and offline study catalogs added over time. Development follows RB2I's standard path for its products: idea, design, build, testing, release, and ongoing monthly updates driven by what users actually struggle with.</p>
+      </div>
+      <div class="step">
+        <span class="when">This page</span>
+        <h3>Free, local calculation — no API keys</h3>
+        <p>The web version calculates locally in the visitor's browser with <strong>no API keys</strong> and no keyed API calls. The only features left in the app are the ones that genuinely need a keyed API — the AI answer and AI statistics analysis. Everything else the app does is here, unlocked. AdSense placements and donations fund the page so every feature can stay free.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="ad-slot ad-leader" role="complementary" aria-label="Advertisement"><div class="ad-label">Advertisement · Google AdSense · Leaderboard</div><ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins><div class="ad-body"><strong>Learning tools, courses &amp; classroom supplies</strong><p>AdSense ad space — advertising on this page pays the bills so students don't have to.</p><a href="#education">See Our Education Mission</a></div></div>
+
+  <!-- ================= EDUCATION ================= -->
+  <section class="block" id="education">
+    <div class="sec-head">
+      <h2>How CalcSmart aims to help the educational process</h2>
+      <p>A calculator can short-circuit learning or strengthen it. CalcSmart is built, deliberately, to do the second — to be a tool a teacher can welcome into the classroom rather than confiscate from it.</p>
+    </div>
+    <ul class="edu-list">
+      <li>
+        <strong>It makes thinking visible.</strong>
+        <p>The expression line, live auto-answer, and history tape show the path, not just the destination. A student who gets 42.7 can scroll back, find the misplaced parenthesis, and understand the error. A teacher checking work can see process, which is where learning actually happens — and where partial understanding can be caught early.</p>
+      </li>
+      <li>
+        <strong>It turns practice into a loop, not a dead end.</strong>
+        <p>The practice-test builder takes a problem a student just solved and generates ten progressively harder questions around it, with explanations — the same skill, stretched step by step. That is deliberate practice built into the calculator itself, and the built-in offline study catalogs put reference answers for school subjects one search away, no connection required.</p>
+      </li>
+      <li>
+        <strong>It connects symbols to shapes.</strong>
+        <p>Graphing turns algebra from symbol-pushing into pattern recognition. Change a coefficient and watch the curve respond: that immediate feedback loop builds the intuition that textbooks describe in paragraphs. Students can form a prediction, test it in seconds, and correct their mental model themselves.</p>
+      </li>
+      <li>
+        <strong>It removes cost and access barriers.</strong>
+        <p>CalcSmart is free — every feature, including the ones the app gates, is unlocked on this page. The web version needs no download, no account, no email address, and no payment method — a student with a borrowed Chromebook or a library computer gets the same scientific, graphing, and programmer capability as a student with a dedicated device. Cost should never decide who gets to check their work.</p>
+      </li>
+      <li>
+        <strong>It respects the classroom — and stays free.</strong>
+        <p>No accounts to manage, no chat, no social features, and no student data sold. Ads on this page (Google AdSense placements) and voluntary donations are how CalcSmart stays free without a paywall. It works on the networks schools actually have.</p>
+      </li>
+      <li>
+        <strong>It grows with the learner instead of being outgrown.</strong>
+        <p>Standard mode is simple enough for a first calculator; scientific, graphing, and programmer modes are there when coursework arrives, and the finance and probability tools carry into adult life. One familiar tool across years of classes means students spend their effort on the mathematics, not on relearning interfaces.</p>
+      </li>
+      <li>
+        <strong>It supports checking, not copying.</strong>
+        <p>CalcSmart gives results and practice, not worked homework solutions or answers to photographed problems. Its place in the educational process is the place of a good instrument: it verifies arithmetic instantly so that class time and homework time can go to concepts, reasoning, and problem setup — the parts that are actually being taught.</p>
+      </li>
+    </ul>
+  </section>
+
+  <div class="ad-grid" aria-label="Advertisements">
+    <div class="ad-slot ad-rect" role="complementary" aria-label="Advertisement"><div class="ad-label">Advertisement · Google AdSense · 300×250</div><ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins><div class="ad-body"><strong>Advertise with RB2I</strong><p>Reach a learning-focused audience. AdSense placement.</p></div></div>
+    <div class="ad-slot ad-rect" role="complementary" aria-label="Advertisement"><div class="ad-label">Advertisement · Google AdSense · 300×250</div><ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins><div class="ad-body"><strong>Free tools need support</strong><p>Every ad view helps keep CalcSmart free. Thank you.</p><a href="#support">Or Donate Directly</a></div></div>
+  </div>
+
+  <!-- ================= DONATIONS ================= -->
+  <section class="donate" id="support" aria-label="Support CalcSmart with a donation">
+    <h2>CalcSmart is free. Donations keep it that way.</h2>
+    <p>If CalcSmart helped you, your student, or your classroom, please consider a voluntary donation to RB2I LLC. Donations are optional, never required to use any feature, and go toward development, hosting, and new educational tools. Choose any amount — every dollar helps.</p>
+    <div class="donate-amounts">
+      <a href="https://rb2i.com/CalcSmart" target="_blank" rel="noopener">$3</a>
+      <a href="https://rb2i.com/CalcSmart" target="_blank" rel="noopener">$5</a>
+      <a href="https://rb2i.com/CalcSmart" target="_blank" rel="noopener" class="primary">$10 — Most Popular</a>
+      <a href="https://rb2i.com/CalcSmart" target="_blank" rel="noopener">$25</a>
+      <a href="https://rb2i.com/CalcSmart" target="_blank" rel="noopener">Custom Amount</a>
+    </div>
+    <p class="donate-note">Donate via RB2I LLC at <a href="https://rb2i.com/CalcSmart" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">Rb2i.com/CalcSmart</a> · Donations are voluntary gifts, not purchases — no goods, subscriptions, or extra features are promised in return. Thank you for supporting free education.</p>
+  </section>
+
+  <div class="ad-slot ad-banner" role="complementary" aria-label="Advertisement"><div class="ad-label">Advertisement · Google AdSense · Banner 320×50 / 728×90</div><ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins><div class="ad-body"><strong>AdSense Banner — Thank you to our advertisers for supporting free learning</strong></div></div>
+
+  <!-- ================= LEGAL ================= -->
+  <section class="legal" id="legal" aria-label="Legal information">
+    <h2>Legal information</h2>
+    <p class="updated">CalcSmart is a product of RB2I LLC. Last updated December 17, 2026. The summaries below are the complete policies for this web version; where the iPhone app differs (for example, advertising in the app), that is stated explicitly.</p>
+
+    <details open>
+      <summary>Privacy Policy</summary>
+      <div class="body">
+        <p><strong>The short version: your calculations stay on your device. Ads fund the free page.</strong></p>
+        <ul>
+          <li><strong>Calculations stay local.</strong> Calculations, expressions, graphed functions, practice tests, and history entries exist only in your browser's memory while the page is open and are not sent to RB2I LLC as calculation data. They are erased when you close or reload the page. This web version uses <strong>no API keys</strong>.</li>
+          <li><strong>No accounts.</strong> CalcSmart requires no registration, sign-in, email address, or personal information of any kind to calculate.</li>
+          <li><strong>Advertising — Google AdSense / AdMob.</strong> This page carries heavy advertising placements labelled “Advertisement · Google AdSense,” configured with RB2I LLC's AdSense publisher ID (ca-pub-1437514593509841). Google may use cookies and device identifiers to serve and measure ads, as described in Google's privacy policy. In the iPhone app, the equivalent ads are served through Google AdMob under the same publisher account. Ad placements on this page are clearly labelled; do not click ads fraudulently.</li>
+          <li><strong>Donations.</strong> Voluntary donations are processed by the external donation/payment provider you choose at Rb2i.com/CalcSmart; RB2I LLC does not collect card details on this page.</li>
+          <li><strong>The iPhone app.</strong> The CalcSmart iOS app is supported in part by advertising served through Google AdMob, which may collect device identifiers and usage data as described in Google's privacy policy. The app does not require an account.</li>
+          <li><strong>Children.</strong> Because this web version collects no personal information from anyone, it collects none from children. It is suitable for classroom use without student data agreements.</li>
+          <li><strong>Changes.</strong> If this policy changes, the updated version will be posted on this page with a new "last updated" date.</li>
+          <li><strong>Contact.</strong> Privacy questions may be sent to RB2I LLC through the contact information at rb2i.com.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Terms of Use</summary>
+      <div class="body">
+        <p>By using CalcSmart (this web version or the iPhone app), you agree to these terms. If you do not agree, please do not use CalcSmart.</p>
+        <ul>
+          <li><strong>License.</strong> RB2I LLC grants you a personal, non-exclusive, non-transferable, revocable license to use CalcSmart for personal and educational purposes.</li>
+          <li><strong>Acceptable use.</strong> You may not copy, resell, or redistribute CalcSmart or its code as your own product; attempt to misrepresent CalcSmart's results as certified or audited figures; or use CalcSmart in violation of applicable law or of the academic-integrity rules of your school or institution. Whether calculator use is permitted on a given assignment or examination is determined by your institution, not by RB2I LLC.</li>
+          <li><strong>Intellectual property.</strong> The CalcSmart name, design, and software are the property of RB2I LLC. These terms grant no rights in RB2I LLC's trademarks or other products.</li>
+          <li><strong>Availability.</strong> RB2I LLC may update, change, or discontinue CalcSmart or any feature at any time without notice.</li>
+          <li><strong>Governing law.</strong> These terms are governed by the laws of the State of Florida, USA.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Accuracy &amp; Educational Disclaimer</summary>
+      <div class="body">
+        <div class="callout"><strong>CalcSmart is a general-purpose educational and computational tool. It is not a substitute for professional advice, certified measurement, or your own verification of results that matter.</strong></div>
+        <ul>
+          <li><strong>Best-effort accuracy.</strong> Calculations are performed using standard double-precision arithmetic (64-bit integers in programmer mode). Floating-point rounding, very large or very small magnitudes, and functions evaluated near their limits can produce results that differ in the last digits from exact values. Graphing is a visual aid rendered at screen resolution, not a proof.</li>
+          <li><strong>Financial tools.</strong> The compound interest and probability calculators are educational models using standard formulas and conventions (including the app's month-by-month simulation). They are not financial advice, and actual returns, rates, and outcomes will differ.</li>
+          <li><strong>Verify critical results.</strong> Do not rely on CalcSmart as the sole basis for engineering, construction, medical, financial, legal, safety, or other decisions where an error could cause harm or loss. Independently verify any result that carries consequences.</li>
+          <li><strong>Education.</strong> CalcSmart supports learning; it does not provide tutoring, instruction of record, or completed coursework, and using it does not guarantee any academic outcome.</li>
+          <li><strong>Live data in the app.</strong> Exchange rates and similar live figures shown in the iPhone app come from third-party providers, may be delayed or inaccurate, and must not be relied on for executing financial transactions.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Subscriptions &amp; Purchases (App)</summary>
+      <div class="body">
+        <p>This web version is <strong>completely free — every feature unlocked, no purchases required</strong>, including features the app offers as part of its paid tier. Voluntary donations (see Support section above) are gifts, not purchases, and unlock nothing extra. In the iPhone app, CalcSmart is free to download; optional paid features there are sold through the Apple App Store under Apple's standard terms. Refunds for App Store purchases are handled by Apple.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Warranty &amp; Limitation of Liability</summary>
+      <div class="body">
+        <p>CalcSmart is provided <strong>"as is" and "as available," without warranties of any kind</strong>, express or implied, including warranties of merchantability, fitness for a particular purpose, accuracy, and non-infringement, to the maximum extent permitted by law. To the maximum extent permitted by law, RB2I LLC shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss arising from reliance on calculations or graphs produced by CalcSmart. Nothing in these terms limits liability that cannot be limited under applicable law.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Copyright &amp; Trademarks</summary>
+      <div class="body">
+        <p>© 2026 RB2I LLC. All rights reserved. CalcSmart™ and the CalcSmart name and logo are trademarks of RB2I LLC. Apple, iPhone, and App Store are trademarks of Apple Inc.; Google, AdSense, and AdMob are trademarks of Google LLC. All other names mentioned are the property of their respective owners. Mention of third-party products or services does not imply endorsement.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div class="foot">
+      <div class="brandline"><strong>CalcSmart</strong> · A product of <strong>RB2I LLC</strong>, Miramar, Florida</div>
+      <nav aria-label="Footer">
+        <a href="#details">Details</a>
+        <a href="#tools">Free Tools</a>
+        <a href="#development">Development</a>
+        <a href="#education">Education</a>
+        <a href="#support">Donate</a>
+        <a href="#legal">Legal</a>
+        <a href="https://rb2i.com/CalcSmart" target="_blank" rel="noopener">Rb2i.com/CalcSmart</a>
+      </nav>
+      <p class="small">© 2026 RB2I LLC. All rights reserved. · Legal information for CalcSmart is published on this page and at <a href="https://rb2i.com/CalcSmart" target="_blank" rel="noopener">Rb2i.com/CalcSmart</a>.</p>
+    </div>
+  </footer>
+</div>
+
+<div class="sticky-ad" id="stickyAd" role="complementary" aria-label="Advertisement"><div><small>Advertisement · Google AdSense · Sticky Banner</small><strong>CalcSmart is free thanks to ads &amp; donors — thank you!</strong></div><a href="#support" style="background:var(--accent);color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;white-space:nowrap">Donate</a><button type="button" id="closeSticky" aria-label="Close ad">×</button></div>
+<script>
+/* ================= Google AdSense wiring =================
+   Every placement on this page takes its publisher ID from the single
+   ADSENSE_PUBLISHER_ID constant defined at the top of this document. */
+(function(){
+  "use strict";
+  var slots = document.querySelectorAll('ins.adsbygoogle');
+  slots.forEach(function(el){ el.setAttribute('data-ad-client', ADSENSE_PUBLISHER_ID); });
+  var loader = document.createElement('script');
+  loader.async = true;
+  loader.crossOrigin = 'anonymous';
+  loader.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID;
+  document.head.appendChild(loader);
+  slots.forEach(function(){ try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e){} });
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var cs = document.getElementById('closeSticky');
+  if (cs) cs.addEventListener('click', function(){ document.getElementById('stickyAd').style.display = 'none'; });
+
+  var display = document.getElementById('display');
+  var exprEl = document.getElementById('expr');
+  var liveEl = document.getElementById('livePreview');
+  var calc = document.getElementById('calc');
+  var historyList = document.getElementById('historyList');
+  var current = '0';
+  var justEvaluated = false;
+  var angleMode = 'deg';
+  var history = [];
+
+  function fmt(n){
+    if (typeof n !== 'number' || !isFinite(n)) return null;
+    if (n === 0) return '0';
+    var a = Math.abs(n);
+    if (a >= 1e12 || a < 1e-9) return n.toExponential(8);
+    return String(parseFloat(n.toPrecision(12)));
+  }
+  function render(){
+    display.textContent = current;
+    display.classList.remove('err');
+    /* Live auto-answer row (the app's liveResult): preview the result as you type. */
+    liveEl.innerHTML = '';
+    if (!justEvaluated && /[\+\-\*\/\^\(]/.test(current)){
+      var t = current.replace(/[\+\-\*\/\^\(]+$/, '');
+      if (t && /[\+\-\*\/\^]/.test(t)){
+        try {
+          var v = evaluate(t), s = fmt(v);
+          if (s !== null && s !== current) liveEl.innerHTML = '= <b>' + s + '</b>';
+        } catch(e){ /* incomplete expression — no preview */ }
+      }
+    }
+  }
+  function showError(msg){
+    display.textContent = msg;
+    display.classList.add('err');
+    liveEl.innerHTML = '';
+  }
+
+  /* ---------- safe expression evaluator (no eval) ---------- */
+  function tokenize(str){
+    var tokens = [], i = 0;
+    while (i < str.length){
+      var c = str[i];
+      if (c === ' '){ i++; continue; }
+      if (/[0-9.]/.test(c)){
+        var num = '';
+        while (i < str.length && /[0-9.]/.test(str[i])) num += str[i++];
+        tokens.push({t:'num', v:parseFloat(num)});
+        continue;
+      }
+      if (/[a-zA-Zπ]/.test(c)){
+        var name = '';
+        while (i < str.length && /[a-zA-Z0-9]/.test(str[i])) name += str[i++];
+        if (c === 'π') { tokens.push({t:'num', v:Math.PI}); i++; continue; }
+        tokens.push({t:'fn', v:name.toLowerCase()});
+        continue;
+      }
+      if ('+-*/^%(),!'.indexOf(c) >= 0){ tokens.push({t:'op', v:c}); i++; continue; }
+      throw new Error('Bad character');
+    }
+    return tokens;
+  }
+  function factorial(n){
+    if (n < 0 || Math.floor(n) !== n) throw new Error('Factorial needs a whole number ≥ 0');
+    if (n > 170) throw new Error('Too large');
+    var r = 1; for (var k = 2; k <= n; k++) r *= k; return r;
+  }
+  function evaluate(str, xVal){
+    var tokens = tokenize(str), pos = 0;
+    function peek(){ return tokens[pos]; }
+    function next(){ return tokens[pos++]; }
+    function parseExpr(){
+      var v = parseTerm();
+      while (peek() && peek().t==='op' && (peek().v==='+'||peek().v==='-')){
+        var op = next().v, rhs = parseTerm();
+        v = op==='+' ? v+rhs : v-rhs;
+      }
+      return v;
+    }
+    function parseTerm(){
+      var v = parseFactor();
+      while (peek() && peek().t==='op' && (peek().v==='*'||peek().v==='/'||peek().v==='%')){
+        var op = next().v, rhs = parseFactor();
+        if (op==='*') v = v*rhs;
+        else if (op==='/'){ if (rhs===0) throw new Error('Divide by zero'); v = v/rhs; }
+        else v = v % rhs;
+      }
+      return v;
+    }
+    function parseFactor(){
+      var base = parseUnary();
+      if (peek() && peek().t==='op' && peek().v==='^'){
+        next(); var exp = parseFactor();
+        return Math.pow(base, exp);
+      }
+      return base;
+    }
+    function parseUnary(){
+      var tk = peek();
+      if (tk && tk.t==='op' && tk.v==='-'){ next(); return -parseUnary(); }
+      if (tk && tk.t==='op' && tk.v==='+'){ next(); return parseUnary(); }
+      return parsePostfix();
+    }
+    function parsePostfix(){
+      var v = parseAtom();
+      while (peek() && peek().t==='op' && peek().v==='!'){ next(); v = factorial(v); }
+      return v;
+    }
+    function parseAtom(){
+      var tk = next();
+      if (!tk) throw new Error('Incomplete expression');
+      if (tk.t==='num') return tk.v;
+      if (tk.t==='op' && tk.v==='('){
+        var v = parseExpr();
+        var close = next();
+        if (!close || close.v!==')') throw new Error('Missing )');
+        return v;
+      }
+      if (tk.t==='fn'){
+        var name = tk.v;
+        if (name==='x' && xVal !== undefined) return xVal;
+        if (name==='pi') return Math.PI;
+        if (name==='e') return Math.E;
+        var open = next();
+        if (!open || open.v!=='(') throw new Error('Expected ( after '+name);
+        var arg = parseExpr();
+        var cl = next();
+        if (!cl || cl.v!==')') throw new Error('Missing )');
+        var toRad = angleMode==='deg' ? Math.PI/180 : 1;
+        var toDeg = angleMode==='deg' ? 180/Math.PI : 1;
+        switch(name){
+          case 'sin': return Math.sin(arg*toRad);
+          case 'cos': return Math.cos(arg*toRad);
+          case 'tan': return Math.tan(arg*toRad);
+          case 'asin': return Math.asin(arg)*toDeg;
+          case 'acos': return Math.acos(arg)*toDeg;
+          case 'atan': return Math.atan(arg)*toDeg;
+          case 'ln': if (arg<=0) throw new Error('ln of ≤ 0'); return Math.log(arg);
+          case 'log': if (arg<=0) throw new Error('log of ≤ 0'); return Math.log10(arg);
+          case 'log2': if (arg<=0) throw new Error('log2 of ≤ 0'); return Math.log2(arg);
+          case 'sqrt': if (arg<0) throw new Error('√ of negative'); return Math.sqrt(arg);
+          case 'abs': return Math.abs(arg);
+          case 'sinh': return Math.sinh(arg);
+          case 'cosh': return Math.cosh(arg);
+          case 'tanh': return Math.tanh(arg);
+          case 'cbrt': return Math.cbrt(arg);
+          case 'inv': if(arg===0) throw new Error('1/0'); return 1/arg;
+          case 'exp': return Math.exp(arg);
+          default: throw new Error('Unknown function: '+name);
+        }
+      }
+      throw new Error('Unexpected token');
+    }
+    var result = parseExpr();
+    if (pos < tokens.length) throw new Error('Check expression');
+    return result;
+  }
+  window.CalcSmartEvaluate = evaluate;
+  window.CalcSmartFmt = fmt;
+
+  /* ---------- key handling ---------- */
+  function inputDigit(d){
+    if (justEvaluated){ current = d; justEvaluated = false; }
+    else if (current === '0') current = d;
+    else current += d;
+    render();
+  }
+  function inputDot(){
+    if (justEvaluated){ current = '0.'; justEvaluated = false; render(); return; }
+    var tail = current.split(/[\+\-\*\/\^\(,]/).pop();
+    if (tail.indexOf('.') < 0) current += '.';
+    render();
+  }
+  function inputOp(op){
+    justEvaluated = false;
+    if (/[\+\-\*\/\^]$/.test(current) && op !== '-') current = current.slice(0,-1) + op;
+    else current += op;
+    render();
+  }
+  function inputFn(text){
+    if (justEvaluated){ current = text; justEvaluated = false; }
+    else if (current === '0') current = text;
+    else current += text;
+    render();
+  }
+  function doEquals(){
+    var expr = current.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+    try {
+      var val = evaluate(expr);
+      var s = fmt(val);
+      if (s === null){ showError('Error'); return; }
+      exprEl.textContent = expr + ' =';
+      addHistory(expr, s);
+      current = s;
+      justEvaluated = true;
+      render();
+    } catch(e){ showError(e.message || 'Error'); }
+  }
+  function doClear(){ current = '0'; exprEl.innerHTML = '&nbsp;'; justEvaluated = false; render(); }
+  function doBack(){
+    if (justEvaluated){ doClear(); return; }
+    current = current.length > 1 ? current.slice(0,-1) : '0';
+    render();
+  }
+  function doPercent(){
+    try {
+      var val = evaluate(current.replace(/×/g,'*').replace(/÷/g,'/'));
+      var s = fmt(val/100);
+      if (s !== null){ current = s; justEvaluated = true; render(); }
+    } catch(e){ showError('Error'); }
+  }
+  function doNegate(){
+    if (current.startsWith('-')) current = current.slice(1);
+    else if (current !== '0') current = '-' + current;
+    render();
+  }
+  function addHistory(expr, result){
+    history.unshift({expr:expr, result:result});
+    if (history.length > 12) history.pop();
+    historyList.innerHTML = '';
+    history.forEach(function(h){
+      var li = document.createElement('li');
+      li.textContent = h.expr + ' = ';
+      var b = document.createElement('b');
+      b.textContent = h.result;
+      li.appendChild(b);
+      li.title = 'Tap to reuse ' + h.result;
+      li.addEventListener('click', function(){
+        if (justEvaluated || current === '0') current = h.result;
+        else current += h.result;
+        justEvaluated = false;
+        render();
+      });
+      historyList.appendChild(li);
+    });
+  }
+
+  /* ---------- build keys ---------- */
+  var stdKeys = document.getElementById('stdKeys');
+  var sciKeys = document.getElementById('sciKeys');
+  function makeBtn(container, label, cls, handler, aria){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    if (cls) b.className = cls;
+    if (aria) b.setAttribute('aria-label', aria);
+    b.addEventListener('click', handler);
+    container.appendChild(b);
+    return b;
+  }
+  var sciDefs = [
+    ['(', 'fn', function(){ inputFn('('); }],
+    [')', 'fn', function(){ inputFn(')'); }],
+    ['x!', 'fn', function(){ inputFn('!'); }, 'factorial'],
+    ['x²', 'fn', function(){ inputOp('^'); inputDigit('2'); }, 'squared'],
+    ['√', 'fn', function(){ inputFn('sqrt('); }, 'square root'],
+    ['sin', 'fn', function(){ inputFn('sin('); }],
+    ['cos', 'fn', function(){ inputFn('cos('); }],
+    ['tan', 'fn', function(){ inputFn('tan('); }],
+    ['ln', 'fn', function(){ inputFn('ln('); }, 'natural log'],
+    ['log', 'fn', function(){ inputFn('log('); }, 'log base 10'],
+    ['log₂', 'fn', function(){ inputFn('log2('); }, 'log base 2'],
+    ['π', 'fn', function(){ inputFn('pi'); }, 'pi'],
+    ['e', 'fn', function(){ inputFn('e'); }],
+    ['xʸ', 'fn', function(){ inputOp('^'); }, 'power'],
+    ['DEG', 'fn', null, 'toggle degrees radians'],
+    ['eˣ', 'fn', function(){ inputFn('exp('); }, 'e to the x'],
+    ['asin', 'fn', function(){ inputFn('asin('); }],
+    ['acos', 'fn', function(){ inputFn('acos('); }],
+    ['atan', 'fn', function(){ inputFn('atan('); }],
+    ['1/x', 'fn', function(){ inputFn('inv('); }],
+    ['x³', 'fn', function(){ inputOp('^'); inputDigit('3'); }],
+    ['∛', 'fn', function(){ inputFn('cbrt('); }],
+    ['10ˣ', 'fn', function(){ inputFn('10^('); }],
+    ['sinh', 'fn', function(){ inputFn('sinh('); }],
+    ['cosh', 'fn', function(){ inputFn('cosh('); }],
+    ['MC', 'fn', function(){ window._mem = 0; }, 'memory clear'],
+    ['MR', 'fn', function(){ inputFn(String(window._mem || 0)); }, 'memory recall'],
+    ['M+', 'fn', function(){ try{ window._mem = (window._mem || 0) + evaluate(current); }catch(e){} }, 'memory add'],
+    ['M-', 'fn', function(){ try{ window._mem = (window._mem || 0) - evaluate(current); }catch(e){} }, 'memory subtract'],
+    ['Ans', 'fn', function(){ if (history[0]) inputFn(history[0].result); }]
+  ];
+  sciDefs.forEach(function(d){
+    if (d[0] === 'DEG'){
+      var degBtn = makeBtn(sciKeys, 'DEG', 'fn', function(){
+        angleMode = angleMode === 'deg' ? 'rad' : 'deg';
+        degBtn.textContent = angleMode.toUpperCase();
+        render();
+      }, d[3]);
+      return;
+    }
+    makeBtn(sciKeys, d[0], d[1], d[2], d[3]);
+  });
+  makeBtn(stdKeys, 'C', 'fn', doClear, 'clear');
+  makeBtn(stdKeys, '⌫', 'fn', doBack, 'backspace');
+  makeBtn(stdKeys, '%', 'fn', doPercent, 'percent');
+  makeBtn(stdKeys, '÷', 'op', function(){ inputOp('/'); }, 'divide');
+  ['7','8','9'].forEach(function(d){ makeBtn(stdKeys, d, '', function(){ inputDigit(d); }); });
+  makeBtn(stdKeys, '×', 'op', function(){ inputOp('*'); }, 'multiply');
+  ['4','5','6'].forEach(function(d){ makeBtn(stdKeys, d, '', function(){ inputDigit(d); }); });
+  makeBtn(stdKeys, '−', 'op', function(){ inputOp('-'); }, 'subtract');
+  ['1','2','3'].forEach(function(d){ makeBtn(stdKeys, d, '', function(){ inputDigit(d); }); });
+  makeBtn(stdKeys, '+', 'op', function(){ inputOp('+'); }, 'add');
+  makeBtn(stdKeys, '±', '', doNegate, 'negate');
+  makeBtn(stdKeys, '0', '', function(){ inputDigit('0'); });
+  makeBtn(stdKeys, '.', '', inputDot, 'decimal point');
+  makeBtn(stdKeys, '=', 'eq', doEquals, 'equals');
+
+  /* ---------- modes ---------- */
+  var modeStd = document.getElementById('modeStd');
+  var modeSci = document.getElementById('modeSci');
+  var modeGraph = document.getElementById('modeGraph');
+  var modeProg = document.getElementById('modeProg');
+  function setMode(m){
+    modeStd.setAttribute('aria-pressed', m==='std');
+    modeSci.setAttribute('aria-pressed', m==='sci');
+    modeGraph.setAttribute('aria-pressed', m==='graph');
+    modeProg.setAttribute('aria-pressed', m==='prog');
+    calc.classList.toggle('sci-on', m==='sci');
+    calc.classList.toggle('graph-on', m==='graph');
+    calc.classList.toggle('prog-on', m==='prog');
+    if (m==='graph') plot();
+  }
+  modeStd.addEventListener('click', function(){ setMode('std'); });
+  modeSci.addEventListener('click', function(){ setMode('sci'); });
+  modeGraph.addEventListener('click', function(){ setMode('graph'); });
+  modeProg.addEventListener('click', function(){ setMode('prog'); });
+
+  /* ---------- graphing ---------- */
+  var canvas = document.getElementById('graphCanvas');
+  var fnInput = document.getElementById('fnInput');
+  function plot(){
+    var ctx = canvas.getContext('2d');
+    var W = canvas.width, H = canvas.height;
+    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    ctx.clearRect(0,0,W,H);
+    var xMin=-10, xMax=10, yMin=-10, yMax=10;
+    function px(x){ return (x-xMin)/(xMax-xMin)*W; }
+    function py(y){ return H - (y-yMin)/(yMax-yMin)*H; }
+    ctx.strokeStyle = dark ? '#22384c' : '#1d3247';
+    ctx.lineWidth = 1;
+    for (var gx = Math.ceil(xMin); gx <= xMax; gx++){ ctx.beginPath(); ctx.moveTo(px(gx),0); ctx.lineTo(px(gx),H); ctx.stroke(); }
+    for (var gy = Math.ceil(yMin); gy <= yMax; gy++){ ctx.beginPath(); ctx.moveTo(0,py(gy)); ctx.lineTo(W,py(gy)); ctx.stroke(); }
+    ctx.strokeStyle = dark ? '#7d97ab' : '#5f7d95';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(px(0),0); ctx.lineTo(px(0),H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,py(0)); ctx.lineTo(W,py(0)); ctx.stroke();
+    ctx.fillStyle = dark ? '#7d97ab' : '#5f7d95';
+    ctx.font = '20px ui-monospace, monospace';
+    ctx.fillText('x', W-26, py(0)-8);
+    ctx.fillText('y', px(0)+8, 22);
+    var expr = fnInput.value.trim().replace(/×/g,'*').replace(/÷/g,'/');
+    if (!expr) return;
+    var savedMode = angleMode; angleMode = 'rad';
+    ctx.strokeStyle = '#e8862e';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    var started = false;
+    for (var sx = 0; sx <= W; sx += 2){
+      var x = xMin + (sx/W)*(xMax-xMin);
+      var y;
+      try { y = evaluate(expr, x); } catch(e){ started = false; continue; }
+      if (typeof y !== 'number' || !isFinite(y) || y < yMin-2 || y > yMax+2){ started = false; continue; }
+      if (!started){ ctx.moveTo(px(x), py(y)); started = true; }
+      else ctx.lineTo(px(x), py(y));
+    }
+    ctx.stroke();
+    angleMode = savedMode;
+  }
+  document.getElementById('plotBtn').addEventListener('click', plot);
+  fnInput.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); plot(); } });
+  fnInput.addEventListener('input', plot);
+
+  /* ---------- programmer mode (ported from ProgrammerCalculatorView.swift) ---------- */
+  var MASK = (1n << 64n) - 1n;
+  var pValue = 0n, pStored = 0n, pPending = null, pFresh = true, pBase = 10;
+  var progKeys = document.getElementById('progKeys');
+  var pHex = document.getElementById('progHex'), pDec = document.getElementById('progDec'),
+      pOct = document.getElementById('progOct'), pBin = document.getElementById('progBin'),
+      pPend = document.getElementById('progPending');
+  function progRender(){
+    pHex.textContent = pValue.toString(16).toUpperCase();
+    pDec.textContent = pValue.toString(10);
+    pOct.textContent = pValue.toString(8).toUpperCase();
+    var raw = pValue.toString(2);
+    var padded = '0'.repeat((4 - raw.length % 4) % 4) + raw;
+    var groups = [];
+    for (var i = 0; i < padded.length; i += 4) groups.push(padded.slice(i, i+4));
+    pBin.textContent = groups.join(' ');
+    pPend.textContent = pPending ? (pStored.toString(pBase).toUpperCase() + ' ' + pPending + ' _') : '';
+    progKeys.querySelectorAll('button').forEach(function(b){
+      var k = b.textContent;
+      if (/^[0-9]$/.test(k)) b.disabled = parseInt(k, 10) >= pBase;
+      else if (/^[A-F]$/.test(k)) b.disabled = pBase !== 16;
+    });
+  }
+  function progApplyPending(){
+    if (!pPending) return;
+    switch (pPending){
+      case 'AND': pValue = pStored & pValue; break;
+      case 'OR': pValue = pStored | pValue; break;
+      case 'XOR': pValue = pStored ^ pValue; break;
+      case 'NOR': pValue = ~(pStored | pValue); break;
+      case '<<': pValue = pStored << (pValue < 63n ? pValue : 63n); break;
+      case '>>': pValue = pStored >> (pValue < 63n ? pValue : 63n); break;
+    }
+    pValue = pValue & MASK;
+    pPending = null;
+  }
+  function progTap(key){
+    if (key === 'AC'){ pValue = 0n; pStored = 0n; pPending = null; pFresh = true; }
+    else if (key === 'NOT'){ pValue = (~pValue) & MASK; pFresh = true; }
+    else if (['AND','OR','XOR','NOR','<<','>>'].indexOf(key) >= 0){
+      progApplyPending();
+      pStored = pValue; pPending = key; pFresh = true;
+    } else {
+      var digit = BigInt(parseInt(key, 16));
+      if (pFresh){ pValue = digit; pFresh = false; }
+      else {
+        var next = pValue * BigInt(pBase) + digit;
+        if (next > MASK) { progRender(); return; }
+        pValue = next;
+      }
+    }
+    progRender();
+  }
+  [['AND','OR','XOR','NOT'],['<<','>>','NOR','AC'],['7','8','9','A'],['4','5','6','B'],['1','2','3','C'],['0','D','E','F']].forEach(function(row){
+    row.forEach(function(k){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = k;
+      if (!/^[0-9A-F]$/.test(k)) b.className = 'opk';
+      b.addEventListener('click', function(){ progTap(k); });
+      progKeys.appendChild(b);
+    });
+  });
+  document.querySelectorAll('.prog-bases button').forEach(function(b){
+    b.addEventListener('click', function(){
+      pBase = parseInt(b.getAttribute('data-base'), 10);
+      pFresh = true;
+      document.querySelectorAll('.prog-bases button').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      progRender();
+    });
+  });
+  document.getElementById('progEq').addEventListener('click', function(){ progApplyPending(); pFresh = true; progRender(); });
+  progRender();
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown', function(e){
+    if (document.activeElement === fnInput) return;
+    if (calc.classList.contains('graph-on') || calc.classList.contains('prog-on')) return;
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    var k = e.key;
+    if (/^[0-9]$/.test(k)) inputDigit(k);
+    else if (k === '.') inputDot();
+    else if (k === '+') inputOp('+');
+    else if (k === '-') inputOp('-');
+    else if (k === '*') inputOp('*');
+    else if (k === '/'){ e.preventDefault(); inputOp('/'); }
+    else if (k === '^') inputOp('^');
+    else if (k === '(') inputFn('(');
+    else if (k === ')') inputFn(')');
+    else if (k === '%') doPercent();
+    else if (k === 'Enter' || k === '='){ e.preventDefault(); doEquals(); }
+    else if (k === 'Backspace') doBack();
+    else if (k === 'Escape') doClear();
+  });
+
+  render();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var evaluate = window.CalcSmartEvaluate;
+  var fmt = window.CalcSmartFmt;
+  function $(id){ return document.getElementById(id); }
+  function numOf(el){ var v = parseFloat(el.value); return isFinite(v) ? v : null; }
+  function money(x){
+    return (x < 0 ? '-$' : '$') + Math.abs(x).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function pctFmt(p, maxDp){
+    var v = p * 100;
+    if (v !== 0 && Math.abs(v) < 0.0001) return v.toExponential(2) + '%';
+    return parseFloat(v.toFixed(maxDp == null ? 4 : maxDp)).toString() + '%';
+  }
+  function numFmt(x, maxDp){
+    return parseFloat(x.toFixed(maxDp == null ? 4 : maxDp)).toLocaleString('en-US', {maximumFractionDigits: maxDp == null ? 4 : maxDp});
+  }
+
+  /* ================= Unit Converter (categories from the app's Convert pages) ================= */
+  var CONV = {
+    'Length':      { base:'m',  units:{ 'Millimetres':0.001, 'Centimetres':0.01, 'Metres':1, 'Kilometres':1000, 'Inches':0.0254, 'Feet':0.3048, 'Yards':0.9144, 'Miles':1609.344 } },
+    'Weight':      { base:'kg', units:{ 'Grams':0.001, 'Kilograms':1, 'Ounces':0.028349523125, 'Pounds':0.45359237, 'Stones':6.35029318, 'Metric tonnes':1000 } },
+    'Temperature': { temp:true, units:{ 'Celsius':1, 'Fahrenheit':1, 'Kelvin':1 } },
+    'Area':        { base:'m²', units:{ 'Square centimetres':0.0001, 'Square metres':1, 'Hectares':10000, 'Square kilometres':1000000, 'Square inches':0.00064516, 'Square feet':0.09290304, 'Square yards':0.83612736, 'Acres':4046.8564224, 'Square miles':2589988.110336 } },
+    'Volume':      { base:'L',  units:{ 'Millilitres':0.001, 'Litres':1, 'Cubic metres':1000, 'Fluid ounces (US)':0.0295735295625, 'Cups (US)':0.2365882365, 'Pints (US)':0.473176473, 'Quarts (US)':0.946352946, 'Gallons (US)':3.785411784, 'Cubic feet':28.316846592 } },
+    'Speed':       { base:'m/s', units:{ 'Metres per second':1, 'Kilometres per hour':1/3.6, 'Miles per hour':0.44704, 'Feet per second':0.3048, 'Knots':0.514444444 } },
+    'Time':        { base:'s',  units:{ 'Milliseconds':0.001, 'Seconds':1, 'Minutes':60, 'Hours':3600, 'Days':86400, 'Weeks':604800, 'Years':31557600 } },
+    'Digital':     { base:'B',  units:{ 'Bytes':1, 'Kilobytes (KB)':1000, 'Megabytes (MB)':1e6, 'Gigabytes (GB)':1e9, 'Terabytes (TB)':1e12, 'Kibibytes (KiB)':1024, 'Mebibytes (MiB)':1048576, 'Gibibytes (GiB)':1073741824 } },
+    'Energy':      { base:'J',  units:{ 'Joules':1, 'Kilojoules':1000, 'Calories':4.184, 'Kilocalories':4184, 'Watt-hours':3600, 'Kilowatt-hours':3600000, 'BTU':1055.05585262 } }
+  };
+  var convCat = $('convCat'), convFrom = $('convFrom'), convTo = $('convTo');
+  Object.keys(CONV).forEach(function(c){ var o = document.createElement('option'); o.value = c; o.textContent = c; convCat.appendChild(o); });
+  function fillUnits(){
+    var units = Object.keys(CONV[convCat.value].units);
+    convFrom.innerHTML = ''; convTo.innerHTML = '';
+    units.forEach(function(u){
+      var a = document.createElement('option'); a.value = u; a.textContent = u; convFrom.appendChild(a);
+      var b = document.createElement('option'); b.value = u; b.textContent = u; convTo.appendChild(b);
+    });
+    convFrom.selectedIndex = 0;
+    convTo.selectedIndex = units.length > 1 ? 1 : 0;
+    updConv();
+  }
+  function toC(v, u){ return u === 'Celsius' ? v : u === 'Fahrenheit' ? (v - 32) * 5/9 : v - 273.15; }
+  function fromC(v, u){ return u === 'Celsius' ? v : u === 'Fahrenheit' ? v * 9/5 + 32 : v + 273.15; }
+  function updConv(){
+    var cat = CONV[convCat.value], v = parseFloat($('convVal').value);
+    var r = $('convResult');
+    if (!isFinite(v)){ r.textContent = 'Enter a value.'; return; }
+    var out;
+    if (cat.temp) out = fromC(toC(v, convFrom.value), convTo.value);
+    else out = v * cat.units[convFrom.value] / cat.units[convTo.value];
+    r.textContent = v + ' ' + convFrom.value + ' = ' + numFmt(out, 6) + ' ' + convTo.value;
+  }
+  convCat.addEventListener('change', fillUnits);
+  ['convVal','convFrom','convTo'].forEach(function(id){ $(id).addEventListener('input', updConv); $(id).addEventListener('change', updConv); });
+  fillUnits();
+
+  /* ================= Compound Interest (ported month-by-month simulation) ================= */
+  function updCI(){
+    var res = $('ciResult'), table = $('ciTable');
+    table.innerHTML = '';
+    var p = numOf($('ciPrincipal')), r = numOf($('ciRate')), t = numOf($('ciYears'));
+    var pmt = numOf($('ciMonthly')) || 0;
+    var freq = parseInt($('ciFreq').value, 10);
+    var atStart = $('ciWhen').value === 'start';
+    if (p === null || r === null || t === null){ res.textContent = 'Enter a starting amount, rate and number of years.'; return; }
+    if (p < 0){ res.innerHTML = '<span class="err">Starting amount can\'t be negative.</span>'; return; }
+    if (t <= 0){ res.innerHTML = '<span class="err">Years must be more than 0.</span>'; return; }
+    if (t > 200){ res.innerHTML = '<span class="err">Years must be 200 or less.</span>'; return; }
+    if (r <= -100){ res.innerHTML = '<span class="err">Rate must be more than -100%.</span>'; return; }
+    var annual = r / 100, n = freq;
+    var effective = Math.pow(1 + annual / n, n) - 1;
+    var totalMonths = Math.round(t * 12);
+    if (totalMonths <= 0){ res.innerHTML = '<span class="err">Years must be at least one month.</span>'; return; }
+    var balance = p, contributed = p, rows = [], yearStart = p, yearContrib = 0;
+    for (var month = 1; month <= totalMonths; month++){
+      if (atStart){ balance += pmt; contributed += pmt; yearContrib += pmt; }
+      if (freq === 12) balance *= 1 + annual / 12;
+      else if (freq === 365) balance *= Math.pow(1 + annual / 365, 365 / 12);
+      else { var mpp = 12 / freq; if (month % mpp === 0) balance *= 1 + annual / n; }
+      if (!atStart){ balance += pmt; contributed += pmt; yearContrib += pmt; }
+      if (month % 12 === 0 || month === totalMonths){
+        rows.push({ year: Math.ceil(month / 12), balance: balance, interest: balance - yearStart - yearContrib });
+        yearStart = balance; yearContrib = 0;
+      }
+    }
+    if (!isFinite(balance)){ res.innerHTML = '<span class="err">That number is too large to show.</span>'; return; }
+    var html = '<div class="rrow"><span>Future value</span><span class="big">' + money(balance) + '</span></div>'
+      + '<div class="rrow"><span>Total put in</span><span>' + money(contributed) + '</span></div>'
+      + '<div class="rrow"><span>Interest earned</span><span>' + money(balance - contributed) + '</span></div>'
+      + '<div class="rrow"><span>Effective annual rate</span><span>' + pctFmt(effective, 3) + '</span></div>';
+    if (contributed > 0) html += '<div class="rrow"><span>Growth</span><span>' + pctFmt(balance / contributed - 1, 3) + '</span></div>';
+    res.innerHTML = html;
+    var th = '<tr><th>Year</th><th>Interest</th><th>Balance</th></tr>';
+    table.innerHTML = th + rows.map(function(y){
+      return '<tr><td>' + y.year + '</td><td>' + money(y.interest) + '</td><td>' + money(y.balance) + '</td></tr>';
+    }).join('');
+  }
+  ['ciPrincipal','ciRate','ciYears','ciMonthly','ciFreq','ciWhen'].forEach(function(id){
+    $(id).addEventListener('input', updCI); $(id).addEventListener('change', updCI);
+  });
+  updCI();
+
+  /* ================= Probability (ported: 4 modes) ================= */
+  function lgamma(z){ // Lanczos approximation
+    var c = [0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+    if (z < 0.5) return Math.log(Math.PI) - Math.log(Math.sin(Math.PI * z)) - lgamma(1 - z);
+    z -= 1;
+    var x = c[0], i, t = z + 7.5;
+    for (i = 1; i < c.length; i++) x += c[i] / (z + i);
+    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+  }
+  function binomPMF(n, k, p){
+    if (p <= 0) return k === 0 ? 1 : 0;
+    if (p >= 1) return k === n ? 1 : 0;
+    return Math.exp(lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1) + k * Math.log(p) + (n - k) * Math.log(1 - p));
+  }
+  function gcd(a, b){ return b === 0 ? a : gcd(b, a % b); }
+  function oddsStr(a, b){
+    if (Number.isInteger(a) && Number.isInteger(b) && a >= 0 && b >= 0){
+      var g = gcd(a, b);
+      if (g > 0) return (a / g) + ' : ' + (b / g);
+    }
+    return numFmt(a) + ' : ' + numFmt(b);
+  }
+  function probRows(items){ return items.map(function(it){ return '<div class="rrow"><span>' + it[0] + '</span><span>' + it[1] + '</span></div>'; }).join(''); }
+  var probDescs = {
+    single: 'Chance of one event: favorable outcomes ÷ total outcomes.',
+    two: 'Combine two events A and B. Enter each chance as a percent.',
+    binomial: 'Chance of exactly k successes in n independent tries.',
+    expected: 'Average result of a bet or investment if repeated many times.'
+  };
+  function updProb(){
+    var mode = $('probMode').value, res = $('probResult');
+    $('probDesc').textContent = probDescs[mode];
+    $('probSingle').style.display = mode === 'single' ? '' : 'none';
+    $('probTwo').style.display = mode === 'two' ? '' : 'none';
+    $('probBinomial').style.display = mode === 'binomial' ? '' : 'none';
+    $('probExpected').style.display = mode === 'expected' ? '' : 'none';
+    $('pbABWrap').style.display = (mode === 'two' && $('pbIndep').value === 'no') ? '' : 'none';
+    function pctInput(el){ var v = numOf(el); return (v === null || v < 0 || v > 100) ? null : v / 100; }
+    if (mode === 'single'){
+      var f = numOf($('pbFav')), t = numOf($('pbTotal'));
+      if (f === null || t === null){ res.textContent = 'Fill in the fields above.'; return; }
+      if (t <= 0){ res.innerHTML = '<span class="err">Total outcomes must be more than 0.</span>'; return; }
+      if (f < 0 || f > t){ res.innerHTML = '<span class="err">Favorable outcomes must be between 0 and the total.</span>'; return; }
+      var p = f / t;
+      res.innerHTML = probRows([
+        ['Probability', numFmt(p)], ['Percent', pctFmt(p)],
+        ['Chance it doesn\'t happen', pctFmt(1 - p)],
+        ['Odds for', oddsStr(f, t - f)], ['Odds against', oddsStr(t - f, f)]
+      ]);
+    } else if (mode === 'two'){
+      var a = pctInput($('pbA')), b = pctInput($('pbB'));
+      if (a === null || b === null){
+        res.innerHTML = (numOf($('pbA')) !== null && numOf($('pbB')) !== null)
+          ? '<span class="err">Percents must be between 0 and 100.</span>' : 'Fill in the fields above.';
+        return;
+      }
+      var both;
+      if ($('pbIndep').value === 'yes') both = a * b;
+      else {
+        var ab = pctInput($('pbAB'));
+        if (ab === null){ res.textContent = 'Fill in the fields above.'; return; }
+        if (ab > Math.min(a, b) + 1e-12 || ab < Math.max(0, a + b - 1) - 1e-12){
+          res.innerHTML = '<span class="err">P(A and B) isn\'t possible with those values of P(A) and P(B).</span>'; return;
+        }
+        both = ab;
+      }
+      var either = a + b - both;
+      var items = [
+        ['P(A and B)', pctFmt(both)], ['P(A or B)', pctFmt(either)],
+        ['P(exactly one)', pctFmt(either - both)], ['P(neither)', pctFmt(1 - either)],
+        ['P(not A)', pctFmt(1 - a)]
+      ];
+      if (b > 0) items.push(['P(A given B)', pctFmt(both / b)]);
+      res.innerHTML = probRows(items);
+    } else if (mode === 'binomial'){
+      var n = parseInt($('pbN').value, 10), k = parseInt($('pbK').value, 10), pp = pctInput($('pbP'));
+      if (!isFinite(n) || !isFinite(k) || pp === null){ res.textContent = 'Fill in the fields above.'; return; }
+      if (n < 0 || n > 10000){ res.innerHTML = '<span class="err">Trials must be between 0 and 10,000.</span>'; return; }
+      if (k < 0 || k > n){ res.innerHTML = '<span class="err">Successes must be between 0 and the number of trials.</span>'; return; }
+      var exactly = binomPMF(n, k, pp), atMost = 0, i;
+      for (i = 0; i <= k; i++) atMost += binomPMF(n, i, pp);
+      var atLeast = 1 - atMost + exactly;
+      var clamp = function(x){ return Math.min(1, Math.max(0, x)); };
+      res.innerHTML = probRows([
+        ['Exactly ' + k, pctFmt(clamp(exactly))], ['At most ' + k, pctFmt(clamp(atMost))],
+        ['At least ' + k, pctFmt(clamp(atLeast))], ['Fewer than ' + k, pctFmt(clamp(atMost - exactly))],
+        ['More than ' + k, pctFmt(clamp(1 - atMost))],
+        ['Expected successes', numFmt(n * pp)], ['Standard deviation', numFmt(Math.sqrt(n * pp * (1 - pp)))]
+      ]);
+    } else {
+      var pc = pctInput($('pbWinChance')), w = numOf($('pbWinAmt')), l = numOf($('pbLossAmt'));
+      if (pc === null || w === null || l === null){
+        var allIn = numOf($('pbWinChance')) !== null && w !== null && l !== null;
+        res.innerHTML = allIn ? '<span class="err">Chance must be between 0 and 100.</span>' : 'Fill in the fields above.';
+        return;
+      }
+      var lossMag = Math.abs(l);
+      var ev = pc * w - (1 - pc) * lossMag;
+      var breakEven = (w + lossMag) > 0 ? lossMag / (w + lossMag) : 0;
+      res.innerHTML = probRows([
+        ['Expected value per play', money(ev)], ['Over 10 plays', money(ev * 10)],
+        ['Over 100 plays', money(ev * 100)], ['Break-even win chance', pctFmt(breakEven)],
+        ['Verdict', ev > 0 ? 'Favorable' : (ev < 0 ? 'Unfavorable' : 'Break-even')]
+      ]);
+    }
+  }
+  ['probMode','pbFav','pbTotal','pbA','pbB','pbIndep','pbAB','pbN','pbK','pbP','pbWinChance','pbWinAmt','pbLossAmt'].forEach(function(id){
+    $(id).addEventListener('input', updProb); $(id).addEventListener('change', updProb);
+  });
+  updProb();
+
+  /* ================= Tip & Percentage ================= */
+  function updTip(){
+    var b = parseFloat($('tipBill').value) || 0, p = parseFloat($('tipPct').value) || 0,
+        n = Math.max(1, parseInt($('tipPeople').value, 10) || 1);
+    var tip = b * p / 100, tot = b + tip;
+    $('tipResult').textContent = 'Tip ' + money(tip) + ' · Total ' + money(tot) + ' · ' + money(tot / n) + ' each';
+  }
+  function updPct(){
+    var p = parseFloat($('pctOf').value) || 0, v = parseFloat($('pctVal').value) || 0;
+    $('pctResult').textContent = p + '% of ' + v + ' = ' + numFmt(p * v / 100, 6);
+  }
+  ['tipBill','tipPct','tipPeople'].forEach(function(id){ $(id).addEventListener('input', updTip); });
+  ['pctOf','pctVal'].forEach(function(id){ $(id).addEventListener('input', updPct); });
+  updTip(); updPct();
+
+  /* ================= Practice Test Builder (ported from PracticeTest.swift) ================= */
+  function randInt(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+  function shuffle(arr){ for (var i = arr.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
+  function numericDistractors(value){
+    var extras = shuffle([
+      value + randInt(1, 6), value - randInt(1, 6), value + 2, value - 2,
+      value === 0 ? 3 : value * 2, value / 2, -value, value + 10,
+      value + randInt(7, 18), Math.abs(value) + 5
+    ]);
+    var out = [], seen = {};
+    seen[fmt(value)] = true;
+    for (var i = 0; i < extras.length && out.length < 3; i++){
+      var s = fmt(extras[i]);
+      if (s === null || seen[s]) continue;
+      seen[s] = true; out.push(s);
+    }
+    return out;
+  }
+  function makeMCQ(prompt, answerVal, explanation){
+    var correct = fmt(answerVal);
+    if (correct === null) return null;
+    var pool = numericDistractors(answerVal);
+    if (pool.length < 3) return null;
+    var choices = shuffle(pool.slice(0, 3).concat([correct]));
+    return { prompt: prompt, choices: choices, correctIndex: choices.indexOf(correct), explanation: explanation };
+  }
+  function solveExpr(expr){
+    try { var v = evaluate(expr); return isFinite(v) ? v : null; } catch(e){ return null; }
+  }
+  function scaledProblem(problem, level){
+    var idx = 0, factor = Math.max(1, 1 + Math.floor(level / 2));
+    return problem.replace(/\d+/g, function(m){
+      var original = parseInt(m, 10);
+      var jitter = randInt(0, 4 + level * 3) * (Math.random() < 0.5 ? -1 : 1);
+      var bump = original * factor + level * (idx + 2) + jitter;
+      idx++;
+      if (bump === original) bump += level + idx + 3;
+      return String(bump === 0 ? original + level + 3 : Math.abs(bump));
+    });
+  }
+  function skillProblem(skill, level){
+    var grow = level, a = randInt(2, 9 + grow * 2), b = randInt(2, 9 + grow * 2), c = randInt(2, 6 + grow);
+    switch (skill){
+      case 'add': return level >= 4 ? { p: a + ' + ' + b + ' + ' + c, v: a + b + c } : { p: a + ' + ' + b, v: a + b };
+      case 'sub': { var hi = Math.max(a, b), lo = Math.min(a, b); return level >= 4 ? { p: (hi + lo) + ' − ' + lo + ' − ' + c, v: hi - c } : { p: hi + ' − ' + lo, v: hi - lo }; }
+      case 'mul': return level >= 4 ? { p: a + ' × ' + b + ' + ' + c, v: a * b + c } : { p: a + ' × ' + b, v: a * b };
+      case 'div': { var q = randInt(2, 12); return { p: (b * q) + ' ÷ ' + b, v: q }; }
+      case 'square': return { p: c + '²', v: c * c };
+      case 'cube': return { p: c + '³', v: c * c * c };
+      case 'sqrt': return { p: '√' + (c * c), v: c };
+      case 'power': { var e = randInt(2, 3); return { p: a + '^' + e, v: Math.pow(a, e) }; }
+      case 'percent': { var pc = [5,10,15,20,25,50,75][randInt(0,6)], base = 20 * (1 + grow) * [2,4,5,8,10][randInt(0,4)]; return { p: pc + '% of ' + base, v: pc * base / 100 }; }
+      case 'abs': return { p: '|' + (-a) + '|', v: a };
+      case 'average': { var d = a + b; return { p: 'Average of ' + a + ', ' + b + ', ' + c + ', ' + d, v: (a + b + c + d) / 4 }; }
+      case 'rect': return { p: 'Area of a rectangle with length ' + a + ' and width ' + b, v: a * b };
+    }
+    return null;
+  }
+  function detectSkill(problem){
+    if (problem.indexOf('×') >= 0 || problem.indexOf('*') >= 0) return 'mul';
+    if (problem.indexOf('÷') >= 0 || problem.indexOf('/') >= 0) return 'div';
+    if (problem.indexOf('+') >= 0) return 'add';
+    if (problem.indexOf('−') >= 0 || problem.indexOf('-') >= 0) return 'sub';
+    return 'mul';
+  }
+  var quiz = null;
+  function buildTest(){
+    var raw = $('ptProblem').value.trim().replace(/×/g,'×').replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+    var expr = raw.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+    var answer = solveExpr(expr);
+    var box = $('ptQuiz');
+    if (answer === null){
+      box.innerHTML = '<p class="err" style="margin-top:12px">That problem couldn\'t be solved — try an arithmetic expression like 12 × 8 + 6, 45 ÷ 5, or 7² + 3.</p>';
+      return;
+    }
+    var questions = [], seen = {};
+    function take(q){ if (q && !seen[q.prompt] && questions.length < 10){ seen[q.prompt] = true; questions.push(q); } }
+    take(makeMCQ(raw, answer, 'Your problem: ' + raw + ' = ' + fmt(answer) + '.'));
+    var skill = detectSkill(raw);
+    var skillPool = ['add','sub','mul','div','square','sqrt','percent','abs','average','rect','cube','power'];
+    var level = 1, guard = 0;
+    while (questions.length < 10 && guard++ < 200){
+      level++;
+      if (level % 2 === 0){
+        var scaled = scaledProblem(raw, Math.min(level, 12));
+        var sv = solveExpr(scaled.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-'));
+        if (sv !== null) take(makeMCQ(scaled, sv, scaled + ' = ' + fmt(sv) + '. Work it one operation at a time, in order of operations.'));
+      } else {
+        var sp = skillProblem(level % 3 === 0 ? skillPool[randInt(0, skillPool.length - 1)] : skill, Math.min(level, 12));
+        if (sp) take(makeMCQ(sp.p, sp.v, sp.p + ' = ' + fmt(sp.v) + '.'));
+      }
+    }
+    level = 1;
+    while (questions.length < 10 && guard++ < 400){
+      var dp = skillProblem(skillPool[randInt(0, skillPool.length - 1)], level++);
+      if (dp) take(makeMCQ(dp.p, dp.v, dp.p + ' = ' + fmt(dp.v) + '.'));
+    }
+    quiz = { questions: questions, index: 0, score: 0, locked: false };
+    renderQuestion();
+  }
+  function renderQuestion(){
+    var box = $('ptQuiz');
+    if (!quiz) return;
+    if (quiz.index >= quiz.questions.length){
+      box.innerHTML = '<div class="score">Score: ' + quiz.score + ' / ' + quiz.questions.length + '</div>'
+        + '<p style="text-align:center;color:var(--ink2);margin:4px 0 0">' + (quiz.score === quiz.questions.length ? 'Perfect — try a harder starting problem.' : 'Review the explanations, then build a new test to try again.') + '</p>'
+        + '<button type="button" class="gobtn" id="ptAgain">Build a new test</button>';
+      $('ptAgain').addEventListener('click', buildTest);
+      return;
+    }
+    var q = quiz.questions[quiz.index];
+    quiz.locked = false;
+    var letters = ['A','B','C','D'];
+    box.innerHTML = '<div class="qprog">Question ' + (quiz.index + 1) + ' of ' + quiz.questions.length + ' · Score ' + quiz.score + '</div>'
+      + '<div class="qprompt">' + q.prompt + '</div>'
+      + '<div class="choices">' + q.choices.map(function(ch, i){
+          return '<button type="button" data-i="' + i + '"><span class="letter">' + letters[i] + '</span>' + ch + '</button>';
+        }).join('') + '</div>'
+      + '<div class="explain" id="ptExplain"></div>'
+      + '<button type="button" class="nextbtn" id="ptNext">' + (quiz.index === quiz.questions.length - 1 ? 'See my score' : 'Next question') + '</button>';
+    box.querySelectorAll('.choices button').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if (quiz.locked) return;
+        quiz.locked = true;
+        var picked = parseInt(btn.getAttribute('data-i'), 10);
+        var right = picked === q.correctIndex;
+        if (right) quiz.score++;
+        box.querySelectorAll('.choices button').forEach(function(b2, i2){
+          b2.disabled = true;
+          if (i2 === q.correctIndex) b2.classList.add('right');
+          else if (i2 === picked) b2.classList.add('wrong');
+        });
+        var ex = $('ptExplain');
+        ex.textContent = (right ? 'Correct. ' : 'Not quite. ') + q.explanation;
+        ex.classList.add('show');
+        $('ptNext').classList.add('show');
+      });
+    });
+    $('ptNext').addEventListener('click', function(){ quiz.index++; renderQuestion(); });
+  }
+  $('ptBuild').addEventListener('click', buildTest);
+
+  /* ================= Study Catalog (entries from the app's offline catalogs) ================= */
+  var CATALOG = [
+    { q: 'What is the subject?', a: '<b>Answer:</b> The person or thing a sentence is about. <b>Steps:</b> In "The cat slept," cat is the subject.' },
+    { q: 'What is the predicate?', a: '<b>Answer:</b> The part of a sentence that tells what the subject does or is. <b>Steps:</b> In "The cat slept," slept is the predicate.' },
+    { q: 'What is a complete sentence?', a: '<b>Answer:</b> A group of words with a subject and a predicate that expresses a complete thought. <b>Steps:</b> "The dog barked." is a complete sentence.' },
+    { q: 'What subject studies living things?', a: '<b>Answer:</b> Biology. <b>Steps:</b> Bio means life. Biology includes cells, bodies, and ecosystems.' },
+    { q: 'What subject studies matter and chemical reactions?', a: '<b>Answer:</b> Chemistry. <b>Steps:</b> Chemistry looks at atoms, elements, and compounds.' },
+    { q: 'What subject studies motion, energy, and forces?', a: '<b>Answer:</b> Physics. <b>Steps:</b> Physics includes gravity, electricity, and waves.' },
+    { q: 'What subject studies Earth, weather, and rocks?', a: '<b>Answer:</b> Earth science or geology. <b>Steps:</b> It can also include astronomy and environmental science.' },
+    { q: 'What subject studies the past?', a: '<b>Answer:</b> History. <b>Steps:</b> History uses sources such as documents, artifacts, and eyewitness accounts.' },
+    { q: 'What subject studies maps and places?', a: '<b>Answer:</b> Geography. <b>Steps:</b> Geography includes landforms, climate, countries, and people.' }
+  ];
+  function renderCatalog(){
+    var term = $('catSearch').value.trim().toLowerCase();
+    var hits = CATALOG.filter(function(e){ return !term || (e.q + ' ' + e.a).toLowerCase().indexOf(term) >= 0; });
+    $('catList').innerHTML = hits.length
+      ? hits.map(function(e){ return '<div class="catalog-item"><div class="q">' + e.q + '</div><div class="a">' + e.a + '</div></div>'; }).join('')
+      : '<p style="color:var(--ink2);font-size:.93rem">No catalog entries match — try another word. The full catalogs (astronomy, biology, chemistry, genetics, medicine, and more school subjects) live in the app.</p>';
+  }
+  $('catSearch').addEventListener('input', renderCatalog);
+  renderCatalog();
+})();
+</script>
+</body>
+</html>
