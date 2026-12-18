@@ -16,8 +16,8 @@
     --accent-ink: #1a1208;
     --danger: #e15b4a;
     --solo: #e2c14a;
-    --ctrl: 300px;
-    --ppb: 40px;
+    --ctrl: 360px;
+    --ppb: 12px;
     --tl-beats: 64;
     --arr-beats: 32;
   }
@@ -50,6 +50,7 @@
     outline: 2px solid var(--accent);
     outline-offset: 1px;
   }
+  button.on { background: #3a2c16; border-color: var(--accent); color: #f0d7b0; }
   header {
     display: flex;
     flex-wrap: wrap;
@@ -68,11 +69,13 @@
   h1 { font-size: 18px; line-height: 1.1; margin: 0; font-weight: 650; letter-spacing: 0.01em; }
   .brand p { margin: 2px 0 0; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
   .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; }
+  .tbtn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .tbtn svg { width: 0.9em; height: 0.9em; display: block; flex: 0 0 auto; }
   #playBtn.on { background: var(--accent); color: var(--accent-ink); border-color: #f0c27a; font-weight: 650; }
   #stopBtn { min-width: 58px; }
   #recBtn.on { background: #9d2e26; border-color: var(--danger); color: #fff; font-weight: 650; }
   #pos {
-    min-width: 64px;
+    min-width: 72px;
     text-align: center;
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: 18px;
@@ -92,10 +95,18 @@
     padding: 5px 6px;
   }
   .field input[type="range"] { width: 110px; accent-color: var(--accent); }
-  #loopBtn.on { background: #3a2c16; border-color: var(--accent); color: #f0d7b0; }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   #generateBtn { background: var(--accent); color: var(--accent-ink); border-color: #f0c27a; font-weight: 700; }
   #exportBtn { border-color: #8a6a3a; color: #f0d7b0; }
+  .dur-wrap { display: inline-flex; align-items: baseline; gap: 6px; }
+  .dur-k { color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+  #genDur {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #f0d7b0;
+    min-width: 3.2em;
+  }
   #subbar {
     display: flex;
     gap: 10px;
@@ -149,7 +160,7 @@
     color: var(--muted);
   }
   #arrLabel { color: #d9d0c4; }
-  #hint { margin-left: auto; }
+  #hint { margin-left: auto; max-width: 420px; }
   #boardScroll {
     flex: 1;
     min-height: 0;
@@ -159,12 +170,15 @@
       radial-gradient(1200px 300px at 20% -10%, rgba(227,155,58,0.05), transparent 50%),
       #101014;
   }
+  body.view-mixer #boardScroll { display: none; }
   .ruler-row {
     display: flex;
     position: sticky;
     top: 0;
     z-index: 7;
-    height: 22px;
+    height: 36px;
+    width: max-content;
+    min-width: 100%;
     background: #121216;
     border-bottom: 1px solid #3a3124;
   }
@@ -176,17 +190,32 @@
     z-index: 8;
     background: #121216;
   }
-  .ruler-inner { position: relative; height: 22px; }
+  .ruler-inner { position: relative; height: 36px; width: calc(var(--tl-beats) * var(--ppb)); }
+  .secband {
+    position: absolute;
+    top: 0;
+    height: 14px;
+    overflow: hidden;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    color: #f0e2cc;
+    padding-left: 4px;
+    line-height: 14px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
   .ruler-inner span {
     position: absolute;
-    top: 3px;
+    top: 16px;
     font-size: 10px;
     color: #b5a58f;
     font-variant-numeric: tabular-nums;
     transform: translateX(4px);
+    pointer-events: none;
   }
-  .track { display: flex; min-height: 74px; border-bottom: 1px solid #24242c; }
+  .track { display: flex; min-height: 78px; width: max-content; min-width: 100%; border-bottom: 1px solid #24242c; }
   .track.silent .lane { opacity: 0.42; }
+  .track.drop-target .tctrl { box-shadow: inset 0 0 0 1px var(--accent); }
   .tctrl {
     width: var(--ctrl);
     flex: 0 0 var(--ctrl);
@@ -202,6 +231,7 @@
     padding: 6px 8px;
   }
   .trow { display: flex; gap: 4px; align-items: center; min-width: 0; }
+  .tgrab { cursor: grab; color: #8a847a; letter-spacing: -1px; user-select: none; padding: 0 2px; }
   .badge {
     flex: 0 0 auto;
     font-size: 9px;
@@ -223,6 +253,7 @@
     font-weight: 650;
   }
   .tname:hover, .tname:focus { border-color: #3a3a44; background: #0e0e12; }
+  .tcolor { width: 22px; height: 18px; padding: 0; border: 1px solid #3a3a44; background: transparent; border-radius: 4px; flex: 0 0 auto; }
   select.tin {
     flex: 1;
     min-width: 0;
@@ -233,11 +264,13 @@
     padding: 3px 4px;
     font-size: 11px;
   }
-  .arm, .mute, .solo { min-width: 36px; padding: 4px 6px; }
+  .arm, .mute, .solo, .comp { min-width: 36px; padding: 4px 6px; }
   .arm.on { background: #6e2420; border-color: var(--danger); color: #fff; }
   .mute.on { background: #2e2e36; color: #bdb7ae; }
   .solo.on { background: #6d5814; border-color: var(--solo); color: #fff8e0; }
-  .tvol { flex: 1; min-width: 50px; accent-color: var(--accent); }
+  .comp.on { background: #243044; border-color: #7aa2d4; color: #e7f1ff; }
+  .tvol { flex: 1; min-width: 48px; accent-color: var(--accent); }
+  .tpan { width: 58px; flex: 0 0 auto; accent-color: #d7c4a4; }
   .meter {
     width: 46px;
     height: 8px;
@@ -255,7 +288,7 @@
   }
   .lane {
     position: relative;
-    min-height: 74px;
+    min-height: 78px;
     width: calc(var(--tl-beats) * var(--ppb));
     background-image:
       linear-gradient(to right, rgba(0,0,0,0.28), rgba(0,0,0,0.28)),
@@ -273,10 +306,7 @@
       calc((var(--tl-beats) - var(--arr-beats)) * var(--ppb)) 100%,
       auto,
       auto;
-    background-position:
-      right top,
-      0 0,
-      0 0;
+    background-position: right top, 0 0, 0 0;
     background-repeat: no-repeat, repeat, repeat;
   }
   .clip {
@@ -292,58 +322,77 @@
   }
   .clip:active { cursor: grabbing; }
   .clip.selected { outline: 2px solid #f6ead8; z-index: 3; }
-  .clip[data-role="drums"] { background: linear-gradient(180deg, #6d4e24, #2c2114); }
-  .clip[data-role="bass"] { background: linear-gradient(180deg, #1b4c49, #10211f); }
-  .clip[data-role="harmony"] { background: linear-gradient(180deg, #433668, #221b36); }
-  .clip[data-kind="audio"] { background: linear-gradient(180deg, #1c4a32, #101e16); }
-  .clip[data-kind="video"] { background: #0a0a0a; }
   .clip.ghost {
     pointer-events: none;
     opacity: 0.7;
     background: repeating-linear-gradient(135deg, #6a2a28, #6a2a28 8px, #3a1616 8px, #3a1616 16px);
     border-style: dashed;
   }
+  .trim { position: absolute; top: 0; bottom: 0; width: 7px; z-index: 4; cursor: ew-resize; background: rgba(255,255,255,0.16); }
+  .trim:hover { background: rgba(255,255,255,0.5); }
+  .trim-l { left: 0; }
+  .trim-r { right: 0; }
+  .fade-h { position: absolute; top: 0; width: 8px; height: 10px; z-index: 5; cursor: ew-resize; background: #fff8ee; }
   .clip canvas, .clip video.clip-video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    display: block;
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; display: block;
   }
   .clip video.clip-video { object-fit: cover; }
   .clip-label {
-    position: absolute;
-    left: 5px;
-    top: 3px;
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    color: rgba(255,248,240,0.94);
-    text-shadow: 0 1px 2px rgba(0,0,0,0.75);
-    pointer-events: none;
+    position: absolute; left: 8px; top: 3px; font-size: 10px; letter-spacing: 0.04em;
+    color: rgba(255,248,240,0.94); text-shadow: 0 1px 2px rgba(0,0,0,0.75); pointer-events: none;
   }
   #playhead {
-    position: absolute;
-    top: 0;
-    width: 2px;
-    background: var(--accent);
-    z-index: 4;
-    pointer-events: none;
+    position: absolute; top: 0; width: 2px; background: var(--accent); z-index: 4; pointer-events: none;
   }
   #playhead::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -5px;
-    border-left: 6px solid transparent;
-    border-right: 6px solid transparent;
-    border-top: 8px solid var(--accent);
+    content: ""; position: absolute; top: 0; left: -5px;
+    border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid var(--accent);
   }
+  #loopShade {
+    position: absolute; top: 0; background: rgba(227,155,58,0.13);
+    border-left: 1px solid rgba(227,155,58,0.75); border-right: 1px solid rgba(227,155,58,0.75);
+    pointer-events: none; z-index: 2;
+  }
+  #mixer {
+    display: none; flex: 1; min-height: 0; overflow: auto; gap: 8px;
+    padding: 12px; align-items: stretch;
+    background: radial-gradient(900px 240px at 10% -20%, rgba(227,155,58,0.06), transparent 50%), #101014;
+  }
+  body.view-mixer #mixer { display: flex; }
+  .mstrip {
+    flex: 0 0 112px; background: #18181e; border: 1px solid #2e2e36; border-radius: 10px;
+    padding: 8px 6px 10px; display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+  }
+  .mstrip.master { flex-basis: 126px; background: #1a160f; border-color: #4a3b24; }
+  .mstrip.silent { opacity: 0.55; }
+  .mname { font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mcolor { height: 4px; border-radius: 99px; }
+  .mrow { display: flex; gap: 4px; justify-content: center; align-items: center; }
+  .mstrip label.mini { display: flex; flex-direction: column; gap: 1px; font-size: 9px; color: var(--muted); letter-spacing: 0.04em; }
+  .mstrip input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .mstrip input.vfader {
+    appearance: slider-vertical;
+    -webkit-appearance: slider-vertical;
+    width: 28px; height: 140px; margin: 0 auto; padding: 0; accent-color: var(--accent);
+  }
+  .mlimiter { font-size: 10px; text-align: center; color: #f0d7b0; border: 1px solid #8a6a3a; border-radius: 6px; padding: 4px 2px; }
+  #editor {
+    display: none; flex-direction: column; border-top: 1px solid #3a3124; background: #121216; min-height: 0;
+  }
+  #editor.open { display: flex; max-height: 292px; }
+  #edHead { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 6px 12px; color: var(--muted); }
+  #edTitle { color: var(--text); font-weight: 650; }
+  #edScroll { display: flex; min-height: 0; overflow: hidden; border-top: 1px solid #24242c; }
+  #edLabels { flex: 0 0 auto; background: #16161b; }
+  #edNotes { overflow: auto; flex: 1; }
+  #edCanvas { display: block; }
+  .tiny { width: 90px; accent-color: var(--accent); }
   ::-webkit-scrollbar { height: 10px; width: 10px; }
   ::-webkit-scrollbar-thumb { background: #3a342c; border-radius: 99px; }
   ::-webkit-scrollbar-track { background: #101014; }
   @media (max-width: 720px) {
-    :root { --ctrl: 200px; }
+    :root { --ctrl: 210px; }
     header { padding: 8px; }
     h1 { font-size: 16px; }
     #subbar, #toolbar { padding-left: 8px; padding-right: 8px; }
@@ -360,13 +409,13 @@
     <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
     <div>
       <h1>SongTriad Studio</h1>
-      <p>Track studio</p>
+      <p>Full studio</p>
     </div>
   </div>
   <div class="transport">
-    <button type="button" id="playBtn">Play</button>
-    <button type="button" id="stopBtn">Stop</button>
-    <button type="button" id="recBtn">Record</button>
+    <button type="button" id="playBtn" class="tbtn" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><polygon points="2.2,1.2 10.5,6 2.2,10.8" fill="currentColor"/></svg>Play</button>
+    <button type="button" id="stopBtn" class="tbtn"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.2" y="2.2" width="7.6" height="7.6" fill="currentColor"/></svg>Stop</button>
+    <button type="button" id="recBtn" class="tbtn" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="#e15b4a"/></svg>Record</button>
     <div id="pos" aria-label="Playhead position in bars and beats">01.1</div>
     <label class="field">BPM
       <input id="bpmNum" type="number" min="60" max="180" step="1" value="96" aria-label="Tempo in BPM">
@@ -380,6 +429,7 @@
   </div>
   <div class="actions">
     <button type="button" id="generateBtn">Generate Beat</button>
+    <span class="dur-wrap"><span class="dur-k">Length</span><span id="genDur" aria-label="Arrangement length">–:––</span></span>
     <button type="button" id="exportBtn">Export Mix (WAV)</button>
   </div>
 </header>
@@ -392,10 +442,26 @@
   </div>
 </div>
 <div id="toolbar">
+  <button type="button" id="boardViewBtn" class="on" aria-pressed="true">Board</button>
+  <button type="button" id="mixViewBtn" aria-pressed="false">Mixer</button>
   <button type="button" id="addTrack">Add Track</button>
+  <button type="button" id="importBtn">Import Audio</button>
+  <button type="button" id="splitBtn" disabled>Split</button>
+  <button type="button" id="dupBtn" disabled>Duplicate</button>
+  <button type="button" id="copyBtn" disabled>Copy</button>
+  <button type="button" id="pasteBtn" disabled>Paste</button>
   <button type="button" id="deleteClip" disabled>Delete Clip</button>
+  <button type="button" id="snapBtn" aria-pressed="false">Snap</button>
+  <label class="field">Zoom <input id="zoomRange" type="range" min="4" max="40" step="1" value="12" aria-label="Timeline zoom"></label>
+  <button type="button" id="metroBtn" aria-pressed="false">Metro</button>
+  <button type="button" id="countBtn" aria-pressed="false">Count-in</button>
+  <button type="button" id="monBtn" aria-pressed="false">Monitor</button>
+  <button type="button" id="undoBtn" disabled>Undo</button>
+  <button type="button" id="redoBtn" disabled>Redo</button>
+  <button type="button" id="saveBtn">Save Session</button>
+  <button type="button" id="loadBtn">Load Session</button>
   <span id="arrLabel">Arrangement 8 bars · loop on</span>
-  <span id="hint">Space plays and stops. Drag a clip along its own lane. Select a clip and press Delete Clip.</span>
+  <span id="hint">Space plays and stops. S splits. Delete removes a clip. Drag the ruler to set the loop. Drag clip edges to trim.</span>
 </div>
 <div id="boardScroll">
   <div class="ruler-row">
@@ -403,13 +469,44 @@
     <div class="ruler-inner" id="ruler"></div>
   </div>
   <div id="trackList"></div>
+  <div id="loopShade"></div>
   <div id="playhead"></div>
 </div>
+<div id="mixer"></div>
+<div id="editor">
+  <div id="edHead">
+    <span id="edTitle">Clip</span>
+    <label class="field">Section
+      <select id="edSection" aria-label="Section to edit"></select>
+    </label>
+    <label class="field">Gain <input id="clipGain" class="tiny" type="range" min="0" max="2" step="0.01" value="1" aria-label="Clip gain"></label>
+    <label class="field">Fade in <input id="fadeIn" class="tiny" type="range" min="0" max="2" step="0.01" value="0" aria-label="Fade in seconds"></label>
+    <label class="field">Fade out <input id="fadeOut" class="tiny" type="range" min="0" max="2" step="0.01" value="0" aria-label="Fade out seconds"></label>
+    <span id="edHint">Click a cell to toggle that note. Playback and export use the edited pattern.</span>
+  </div>
+  <div id="edScroll">
+    <canvas id="edLabels"></canvas>
+    <div id="edNotes"><canvas id="edCanvas"></canvas></div>
+  </div>
+</div>
+<input id="loadFile" type="file" accept="application/json,.json" hidden>
+<input id="importFile" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.aac,.webm,.flac" hidden>
 <script>
 'use strict';
+window.__songtriadErrors = [];
+window.addEventListener('error', function (e) {
+  window.__songtriadErrors.push(String((e && e.message) || 'error'));
+});
+window.addEventListener('unhandledrejection', function (e) {
+  var reason = e && e.reason;
+  window.__songtriadErrors.push(String((reason && reason.message) || reason || 'rejection'));
+});
 
-var PPB = 40;
+var AUTOSAVE_KEY = 'songtriad-web-v3';
+var PPB = 12;
 var NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+var DRUM_ROWS = ['kick','snare','clap','hat','openhat','tom','rim','shaker'];
+var SEC_COLORS = ['#4a341c','#1e3328','#3d3420','#1a2c38','#32243a','#4a3a1c','#2a2a30'];
 var SCALE_LIBRARY = [
   { id: 'major', name: 'Major', intervals: [0,2,4,5,7,9,11], family: 'major' },
   { id: 'minor', name: 'Minor', intervals: [0,2,3,5,7,8,10], family: 'minor' },
@@ -419,15 +516,20 @@ var SCALE_LIBRARY = [
   { id: 'pentMinor', name: 'Minor Pentatonic', intervals: [0,3,5,7,10], family: 'minor' },
   { id: 'harmMinor', name: 'Harmonic Minor', intervals: [0,2,3,5,7,8,11], family: 'minor' }
 ];
-var MAJOR_PROGRESSIONS = [
-  [0,4,5,3],[0,5,3,4],[0,3,4,0],[1,4,0,5],[0,3,0,4],[0,5,1,4],[0,4,0,3]
-];
-var MINOR_PROGRESSIONS = [
-  [0,5,2,6],[0,3,4,0],[0,3,5,4],[0,6,5,3],[0,4,5,0],[0,3,0,5],[0,6,3,4]
-];
+var MAJOR_PROGRESSIONS = [[0,4,5,3],[0,5,3,4],[0,3,4,0],[1,4,0,5],[0,3,0,4],[0,5,1,4],[0,4,0,3]];
+var MINOR_PROGRESSIONS = [[0,5,2,6],[0,3,4,0],[0,3,5,4],[0,6,5,3],[0,4,5,0],[0,3,0,5],[0,6,3,4]];
 var PENT_MAJOR_PROGRESSIONS = [[0,2,4,1],[0,1,2,4],[0,4,2,0],[0,2,0,1]];
 var PENT_MINOR_PROGRESSIONS = [[0,2,4,1],[0,3,2,4],[0,4,1,2],[0,2,0,3]];
-
+var SECTION_DEFS = [
+  { id: 'intro', label: 'Intro' },
+  { id: 'verse', label: 'Verse' },
+  { id: 'chorus', label: 'Chorus' },
+  { id: 'verse2', label: 'Verse 2' },
+  { id: 'bridge', label: 'Bridge' },
+  { id: 'chorus2', label: 'Final Chorus' },
+  { id: 'outro', label: 'Outro' }
+];
+var HIT_SEC = { kick: 0.48, snare: 0.22, clap: 0.2, hat: 0.07, openhat: 0.24, rim: 0.06, tom: 0.34, shaker: 0.09 };
 var WORKLET_SOURCE = [
   'class CaptureProcessor extends AudioWorkletProcessor {',
   '  constructor() {',
@@ -454,47 +556,65 @@ var bpm = 96;
 var masterVol = 0.8;
 var loopOn = true;
 var loopBars = 8;
+var loopStartBeat = 0;
+var loopEndBeat = 32;
 var positionBeat = 0;
 var playing = false;
 var starting = false;
 var originAudioTime = 0;
 var originBeat = 0;
 var scheduled = new Set();
+var schedList = [];
 var timer = null;
 var selectedClipId = null;
 var drag = null;
+var reorder = null;
+var rulerDrag = null;
 var lastBeat = null;
 var recStartUnwrapped = 0;
 var recStartDisplay = 0;
 var exporting = false;
-
 var ctx = null;
-var master = null;
-var compressor = null;
-var clipper = null;
-var bus = null;
-var trackGains = new Map();
+var masterChain = null;
+var strips = new Map();
 var owned = [];
 var noiseCache = new WeakMap();
+var hitCache = new WeakMap();
 var workletUrl = null;
 var workletReady = false;
 var workletFailed = false;
-
 var el = {};
+var snapToBar = false;
+var metronomeOn = false;
+var countInOn = false;
+var monitorOn = false;
+var viewMode = 'board';
+var editorSection = 0;
+var editorGeom = null;
+var clipboard = null;
+var undoStack = [];
+var redoStack = [];
+var historyLock = false;
+var bufferPool = new Map();
+var bufferIds = new WeakMap();
+var bufferSeq = 1;
+var inspectorHist = false;
+var countToken = 0;
+var countingIn = false;
+var finalizing = false;
+var audioGen = 0;
+var lastSessionText = '';
+var lastExport = null;
+var autosaveTimer = 0;
+var zoomRAF = 0;
 
-function uid(prefix) {
-  idN += 1;
-  return prefix + idN;
-}
-
+function uid(prefix) { idN += 1; return prefix + idN; }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
   });
 }
-
 function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
-
 function formatPos(beat) {
   var b = Math.max(0, beat);
   var bar = Math.floor(b / 4) + 1;
@@ -503,7 +623,12 @@ function formatPos(beat) {
   while (barText.length < 2) barText = '0' + barText;
   return barText + '.' + bt;
 }
-
+function formatClock(sec) {
+  sec = Math.max(0, Math.round(sec));
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
 function mulberry32(seed) {
   var a = seed >>> 0;
   return function () {
@@ -514,25 +639,17 @@ function mulberry32(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-
 function randomSeed() {
-  if (window.crypto && crypto.getRandomValues) {
-    return crypto.getRandomValues(new Uint32Array(1))[0] >>> 0;
-  }
+  if (window.crypto && crypto.getRandomValues) return crypto.getRandomValues(new Uint32Array(1))[0] >>> 0;
   return (Math.random() * 4294967296) >>> 0;
 }
-
-function midiToFreq(m) {
-  return 440 * Math.pow(2, (m - 69) / 12);
-}
-
+function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 function fitRange(m, lo, hi) {
   var n = m;
   while (n < lo) n += 12;
   while (n > hi) n -= 12;
   return n;
 }
-
 function midiAt(intervals, rootPc, scaleIndex, baseMidi) {
   var n = intervals.length;
   var oct = Math.floor(scaleIndex / n);
@@ -540,7 +657,6 @@ function midiAt(intervals, rootPc, scaleIndex, baseMidi) {
   if (i < 0) { i += n; oct -= 1; }
   return baseMidi + rootPc + intervals[i] + oct * 12;
 }
-
 function chordMidis(intervals, rootPc, degree, base, lo, hi) {
   var notes = [0, 2, 4].map(function (add) {
     return fitRange(midiAt(intervals, rootPc, degree + add, base), lo, hi);
@@ -554,20 +670,17 @@ function chordMidis(intervals, rootPc, degree, base, lo, hi) {
   }
   return unique;
 }
-
 function degreeAt(map, beat) {
   for (var i = 0; i < map.length; i++) {
     if (beat >= map[i].start && beat < map[i].end - 0.0001) return map[i].degree;
   }
   return map.length ? map[map.length - 1].degree : 0;
 }
-
 function applySwing(step16, beat, mode, amt) {
   if (mode === '8th' && step16 % 4 === 2) return beat + amt * 0.25;
   if (mode === '16th' && (step16 % 2 === 1)) return beat + amt * 0.25;
   return beat;
 }
-
 function pickProgression(rnd, scale) {
   var list;
   if (scale.id === 'pentMajor') list = PENT_MAJOR_PROGRESSIONS;
@@ -576,386 +689,634 @@ function pickProgression(rnd, scale) {
   else list = MAJOR_PROGRESSIONS;
   return list[Math.floor(rnd() * list.length)].slice();
 }
-
-function makeMap(rnd, bars, degrees) {
-  var map = [];
-  var i;
-  if (bars === 4) {
-    for (i = 0; i < 4; i++) map.push({ start: i * 4, end: (i + 1) * 4, degree: degrees[i % degrees.length] });
-  } else if (rnd() < 0.5) {
-    map.push({ start: 0, end: 4, degree: degrees[0] });
-    map.push({ start: 4, end: 8, degree: degrees[1 % degrees.length] });
-  } else {
-    for (i = 0; i < 4; i++) map.push({ start: i * 2, end: (i + 1) * 2, degree: degrees[i % degrees.length] });
+function planArrangement(nextBpm, targetSec) {
+  var best = null;
+  var sb;
+  for (sb = 2; sb <= 48; sb++) {
+    var total = sb * 7;
+    var sec = total * 4 * 60 / nextBpm;
+    if (sec < 180 || sec > 300) continue;
+    var err = Math.abs(sec - targetSec) + (sb % 2 ? 0.35 : 0);
+    if (!best || err < best.err) best = { sectionBars: sb, totalBars: total, seconds: sec, err: err };
   }
+  if (best) return best;
+  for (sb = 2; sb <= 48; sb++) {
+    var total2 = sb * 7;
+    var sec2 = total2 * 4 * 60 / nextBpm;
+    if (sec2 >= 180 && sec2 <= 300) return { sectionBars: sb, totalBars: total2, seconds: sec2, err: 0 };
+  }
+  return { sectionBars: 8, totalBars: 56, seconds: 56 * 4 * 60 / nextBpm, err: 0 };
+}
+function sectionAtBeat(sections, beat) {
+  for (var i = 0; i < sections.length; i++) {
+    if (beat >= sections[i].startBeat && beat < sections[i].endBeat - 0.0001) return sections[i];
+  }
+  return sections[sections.length - 1];
+}
+function buildMasks(rnd, style) {
+  var bridgeHats = rnd() < 0.55 ? 1 : 0;
+  var percInVerse = rnd() < 0.7 ? 1 : 0;
+  var fourChorus = style === 'drive' || rnd() < 0.35;
+  var map = {};
+  function base(extra) {
+    var m = {
+      kick: 1, snare: 1, hat: 1, perc: 1, bass: 1, harm: 1,
+      density: 0.7, four: style === 'drive', halftime: style === 'halftime',
+      ghosts: style === 'boom-bap', sync: false
+    };
+    if (extra) Object.keys(extra).forEach(function (k) { m[k] = extra[k]; });
+    return m;
+  }
+  map.intro = base({ snare: 0, perc: 0, bass: rnd() < 0.45 ? 0 : 1, density: 0.34, four: false, halftime: false });
+  map.verse = base({ perc: percInVerse, density: 0.62, four: false });
+  map.verse2 = base({ density: 0.76, sync: true, ghosts: true, perc: 1, four: false });
+  map.chorus = base({ density: 0.9, perc: 1, four: fourChorus });
+  map.chorus2 = base({ density: 0.96, perc: 1, ghosts: true, four: style !== 'halftime' && (fourChorus || rnd() < 0.5) });
+  map.bridge = base({ hat: bridgeHats, perc: 0, halftime: true, density: 0.42, four: false });
+  map.outro = base({ density: 0.4, harm: rnd() < 0.75 ? 1 : 0, four: false });
+  map.bridgeHats = bridgeHats;
   return map;
 }
-
-function createBeat(seed) {
-  var rnd = mulberry32(seed);
-  var scale = SCALE_LIBRARY[Math.floor(rnd() * SCALE_LIBRARY.length)];
-  var rootPc = Math.floor(rnd() * 12);
-  var nextBpm = 70 + Math.floor(rnd() * 91);
-  var bars = rnd() < 0.5 ? 2 : 4;
-  var degrees = pickProgression(rnd, scale);
-  var map = makeMap(rnd, bars, degrees);
-  var styles = ['pop', 'boom-bap', 'halftime', 'drive', 'sparse'];
-  var style = styles[Math.floor(rnd() * styles.length)];
-  var swingMode = 'straight';
-  var swingAmt = 0;
-  var swingRoll = rnd();
-  if (style === 'boom-bap') {
-    swingMode = '8th';
-    swingAmt = 0.22 + rnd() * 0.22;
-  } else if (swingRoll < 0.34) {
-    swingMode = '8th';
-    swingAmt = 0.16 + rnd() * 0.26;
-  } else if (swingRoll < 0.52) {
-    swingMode = '16th';
-    swingAmt = 0.1 + rnd() * 0.18;
-  }
-  var drums = genDrums(rnd, bars, style, swingMode, swingAmt);
-  var bass = genBass(rnd, bars, map, scale.intervals, rootPc, swingMode, swingAmt);
-  var harmony = genHarmony(rnd, bars, map, scale.intervals, rootPc, swingMode, swingAmt);
-  return {
-    seed: seed,
-    bpm: nextBpm,
-    bars: bars,
-    rootPc: rootPc,
-    scaleId: scale.id,
-    scaleName: scale.name,
-    progression: map,
-    swingMode: swingMode,
-    swingAmt: swingAmt,
-    style: style,
-    backbeat: drums.backbeat,
-    perc: drums.perc,
-    densities: {
-      kick: drums.kickP,
-      hat: drums.hatP,
-      perc: drums.percP,
-      bass: bass.density,
-      harmony: harmony.density
-    },
-    harmonyMode: harmony.mode,
-    drumEvents: drums.events,
-    bassEvents: bass.events,
-    harmonyEvents: harmony.events
-  };
-}
-
-function genDrums(rnd, bars, style, swingMode, swingAmt) {
-  var backbeat = rnd() < 0.55 ? 'snare' : 'clap';
-  var percNames = ['rim', 'tom', 'shaker'];
-  var perc = percNames[Math.floor(rnd() * percNames.length)];
-  var kickP = style === 'sparse' ? 0.08 + rnd() * 0.14 : style === 'drive' ? 0.25 + rnd() * 0.45 : 0.12 + rnd() * 0.38;
-  var hatP = style === 'sparse' ? 0.22 + rnd() * 0.28 : style === 'halftime' ? 0.55 + rnd() * 0.4 : 0.35 + rnd() * 0.55;
-  var percP = 0.06 + rnd() * (style === 'sparse' ? 0.16 : 0.42);
-  var steps = bars * 16;
+function genArrangementDrums(rnd, sections, masks, style, swingMode, swingAmt, fillVoice) {
+  var totalBars = sections[sections.length - 1].startBar + sections[sections.length - 1].bars;
+  var steps = totalBars * 16;
   var kick = new Array(steps).fill(0);
   var snare = new Array(steps).fill(0);
+  var snareName = new Array(steps).fill('');
   var hat = new Array(steps).fill(0);
-  var percHits = new Array(steps).fill(0);
-  var bar, o, s, openCount = 0;
-
-  for (bar = 0; bar < bars; bar++) {
+  var percA = new Array(steps).fill(0);
+  var tom = new Array(steps).fill(0);
+  var backbeat = rnd() < 0.55 ? 'snare' : 'clap';
+  var percName = ['rim', 'tom', 'shaker'][Math.floor(rnd() * 3)];
+  var bar, sec, mask, local, o, s16;
+  for (bar = 0; bar < totalBars; bar++) {
+    sec = null;
+    for (var si = 0; si < sections.length; si++) {
+      if (bar >= sections[si].startBar && bar < sections[si].startBar + sections[si].bars) sec = sections[si];
+    }
+    mask = masks[sec.id];
+    local = bar - sec.startBar;
     o = bar * 16;
-    kick[o] = 0.86 + rnd() * 0.14;
-    if (style === 'drive') {
-      kick[o + 4] = 0.72 + rnd() * 0.2;
-      kick[o + 8] = 0.84 + rnd() * 0.14;
-      kick[o + 12] = 0.7 + rnd() * 0.2;
-    } else if (style === 'pop') {
-      if (rnd() < 0.88) kick[o + 8] = 0.74 + rnd() * 0.2;
-      if (rnd() < kickP) kick[o + 6] = 0.5 + rnd() * 0.25;
-      if (rnd() < kickP * 0.7) kick[o + 10] = 0.48 + rnd() * 0.22;
-    } else if (style === 'boom-bap') {
-      if (rnd() < 0.75) kick[o + 8] = 0.7 + rnd() * 0.15;
-      kick[o + (rnd() < 0.5 ? 7 : 3)] = rnd() < 0.7 ? 0.55 + rnd() * 0.2 : 0;
-      if (rnd() < 0.4) kick[o + 14] = 0.48 + rnd() * 0.15;
-    } else if (style === 'halftime') {
-      if (rnd() < 0.65) kick[o + 10] = 0.62 + rnd() * 0.2;
-      if (rnd() < 0.5) kick[o + 3] = 0.45 + rnd() * 0.2;
-      if (rnd() < 0.35) kick[o + 14] = 0.5;
-    } else if (rnd() < 0.45) {
-      kick[o + 8] = 0.58 + rnd() * 0.15;
+    var enter = sec.bars <= 1 ? 1 : local / (sec.bars - 1);
+    var exit = 1 - local / Math.max(1, sec.bars);
+    var kickOn = !!mask.kick;
+    var snareOn = !!mask.snare;
+    var hatOn = !!mask.hat;
+    var percOn = !!mask.perc;
+    if (sec.id === 'intro') {
+      snareOn = local >= Math.floor(sec.bars * 0.55);
+      percOn = local >= Math.ceil(sec.bars * 0.72);
     }
-    for (s = 1; s < 16; s++) {
-      if (kick[o + s]) continue;
-      var accent = s % 4 === 0;
-      var p = kickP * (accent ? 0.75 : 0.22);
-      if (rnd() < p) kick[o + s] = 0.38 + rnd() * 0.32;
+    if (sec.id === 'outro') {
+      if (exit < 0.62) percOn = false;
+      if (exit < 0.4) snareOn = false;
+      if (exit < 0.22) kickOn = false;
+      if (exit < 0.12) hatOn = false;
     }
-    if (style === 'halftime') {
-      snare[o + 8] = 0.9 + rnd() * 0.1;
-      if (rnd() < 0.28) snare[o + 6] = 0.28 + rnd() * 0.12;
-      if (rnd() < 0.22) snare[o + 15] = 0.24;
-    } else {
-      if (rnd() < (style === 'sparse' ? 0.72 : 0.96)) snare[o + 4] = 0.84 + rnd() * 0.16;
-      if (rnd() < (style === 'sparse' ? 0.72 : 0.96)) snare[o + 12] = 0.84 + rnd() * 0.16;
-      if (!snare[o + 4] && !snare[o + 12]) snare[o + 4] = 0.9;
-      for (s = 0; s < 16; s++) {
-        if (s === 4 || s === 12 || snare[o + s]) continue;
-        var ghostP = (style === 'boom-bap' ? 0.14 : 0.07) * (s % 2 ? 1 : 0.35);
-        if (rnd() < ghostP) snare[o + s] = 0.16 + rnd() * 0.2;
+    var halftime = !!mask.halftime;
+    var isFill = local === sec.bars - 1 && sec.id !== 'outro';
+    if (kickOn) {
+      kick[o] = 0.88 + rnd() * 0.12;
+      if (mask.four && !halftime) {
+        kick[o + 4] = 0.74; kick[o + 8] = 0.86; kick[o + 12] = 0.72;
+      } else if (mask.sync) {
+        kick[o + 6] = 0.62 + rnd() * 0.2;
+        kick[o + 10] = 0.7;
+        if (rnd() < 0.55) kick[o + 14] = 0.52;
+      } else if (halftime) {
+        if (rnd() < 0.75) kick[o + 10] = 0.66;
+      } else if (rnd() < 0.9) {
+        kick[o + 8] = 0.76;
+        if (rnd() < 0.4) kick[o + (rnd() < 0.5 ? 6 : 14)] = 0.5;
       }
     }
-    var stepSize = hatP > 0.72 ? 1 : 2;
-    for (s = 0; s < 16; s += stepSize) {
-      var hatAccent = s % 4 === 0;
-      var hp = Math.min(0.98, hatP + (hatAccent ? 0.2 : 0));
-      if (rnd() > hp && !(hatAccent && hatP >= 0.4)) continue;
-      var wantOpen = (s % 4 === 2) && rnd() < (style === 'drive' ? 0.4 : 0.14);
-      hat[o + s] = wantOpen ? 2 : 1;
-      if (wantOpen) openCount += 1;
-      if (wantOpen && stepSize === 1 && s + 1 < 16) s += 1;
+    if (snareOn) {
+      if (halftime) { snare[o + 8] = 0.92; snareName[o + 8] = backbeat; }
+      else {
+        snare[o + 4] = 0.9; snareName[o + 4] = backbeat;
+        snare[o + 12] = 0.92; snareName[o + 12] = backbeat;
+        if (mask.ghosts && rnd() < 0.65) { snare[o + 7] = 0.22; snareName[o + 7] = 'snare'; }
+        if (mask.ghosts && rnd() < 0.4) { snare[o + 15] = 0.2; snareName[o + 15] = 'snare'; }
+      }
     }
-    var anyHat = false;
-    for (s = 0; s < 16; s++) if (hat[o + s]) anyHat = true;
-    if (!anyHat) { hat[o] = 1; hat[o + 4] = 1; hat[o + 8] = 1; hat[o + 12] = 1; }
-    for (s = 0; s < 16; s++) {
-      if (snare[o + s] > 0.5 && rnd() < 0.75) continue;
-      var pp = percP * (s % 2 ? 0.95 : 0.45);
-      if (rnd() < pp) percHits[o + s] = 0.35 + rnd() * 0.5;
+    if (hatOn) {
+      var step = mask.density > 0.82 ? 1 : 2;
+      for (s16 = 0; s16 < 16; s16 += step) {
+        var accent = s16 % 4 === 0;
+        if (rnd() > (0.42 + mask.density * 0.5) && !accent) continue;
+        var open = false;
+        if ((sec.id === 'chorus' || sec.id === 'chorus2') && local === 0 && s16 === 0) open = true;
+        else if (s16 % 8 === 4 && rnd() < 0.16) open = true;
+        hat[o + s16] = open ? 2 : 1;
+      }
+      if (!hat[o] && !hat[o + 4] && !hat[o + 8] && !hat[o + 12]) hat[o] = 1;
     }
+    if (percOn) {
+      for (s16 = 0; s16 < 16; s16 += 2) {
+        if (snare[o + s16] > 0.5) continue;
+        if (rnd() < 0.22 + mask.density * 0.25) percA[o + s16] = 0.38 + rnd() * 0.4;
+      }
+    }
+    if (isFill) {
+      for (s16 = 8; s16 < 16; s16++) {
+        hat[o + s16] = 0;
+        percA[o + s16] = 0;
+        snare[o + s16] = 0;
+        snareName[o + s16] = '';
+        var vel = 0.38 + ((s16 - 8) / 7) * 0.58;
+        if (fillVoice === 'tom') tom[o + s16] = vel;
+        else { snare[o + s16] = vel; snareName[o + s16] = 'snare'; }
+      }
+      if (kickOn) kick[o + 8] = Math.max(kick[o + 8], 0.55);
+    }
+    if (local === 0 && sec.id !== 'intro' && hatOn) hat[o] = 2;
+    void enter;
   }
-  if (!openCount) hat[steps - 2] = 2;
-  var anyPerc = false;
-  for (s = 0; s < steps; s++) if (percHits[s]) anyPerc = true;
-  if (!anyPerc) percHits[Math.max(0, steps - 6)] = 0.62;
-
   var events = [];
-  for (s = 0; s < steps; s++) {
-    var beat = applySwing(s, s * 0.25, swingMode, swingAmt);
-    if (kick[s]) events.push({ kind: 'drum', drum: 'kick', beat: beat, vel: kick[s] });
-    if (snare[s]) events.push({ kind: 'drum', drum: backbeat, beat: beat, vel: snare[s] });
-    if (hat[s] === 1) events.push({ kind: 'drum', drum: 'hat', beat: beat, vel: 0.45 + rnd() * 0.4 });
-    if (hat[s] === 2) events.push({ kind: 'drum', drum: 'openhat', beat: beat, vel: 0.5 + rnd() * 0.35 });
-    if (percHits[s]) events.push({ kind: 'drum', drum: perc, beat: beat, vel: percHits[s] });
+  for (s16 = 0; s16 < steps; s16++) {
+    var beat = applySwing(s16, s16 * 0.25, swingMode, swingAmt);
+    if (kick[s16]) events.push({ kind: 'drum', drum: 'kick', beat: beat, vel: kick[s16] });
+    if (snare[s16]) events.push({ kind: 'drum', drum: snareName[s16] || backbeat, beat: beat, vel: snare[s16] });
+    if (hat[s16] === 1) events.push({ kind: 'drum', drum: 'hat', beat: beat, vel: 0.42 + (s16 % 4 === 0 ? 0.28 : 0.08) });
+    if (hat[s16] === 2) events.push({ kind: 'drum', drum: 'openhat', beat: beat, vel: 0.62 });
+    if (percA[s16]) events.push({ kind: 'drum', drum: percName === 'tom' ? 'rim' : percName, beat: beat, vel: percA[s16] });
+    if (tom[s16]) events.push({ kind: 'drum', drum: 'tom', beat: beat, vel: tom[s16] });
   }
   events.sort(function (a, b) { return a.beat - b.beat; });
-  return { events: events, backbeat: backbeat, perc: perc, kickP: kickP, hatP: hatP, percP: percP };
+  return { events: events, backbeat: backbeat, perc: percName === 'tom' ? 'rim' : percName, fillVoice: fillVoice };
 }
-
-function genBass(rnd, bars, map, intervals, rootPc, swingMode, swingAmt) {
-  var density = 0.28 + rnd() * 0.62;
-  var total = bars * 8;
-  var hit = new Array(total).fill(false);
-  var i, s;
-  for (i = 0; i < map.length; i++) {
-    var step = Math.round(map[i].start * 2);
-    if (step >= 0 && step < total) hit[step] = true;
-  }
-  for (s = 0; s < total; s++) {
-    if (hit[s]) continue;
-    var strong = s % 2 === 0;
-    if (rnd() < density * (strong ? 0.8 : 0.42)) hit[s] = true;
+function genArrangementBass(rnd, map, sections, masks, intervals, rootPc, swingMode, swingAmt) {
+  var events = [];
+  var totalBeats = map[map.length - 1].end;
+  var total8 = Math.round(totalBeats * 2);
+  var hit = new Array(total8).fill(false);
+  var i, beat, sec, mask;
+  for (i = 0; i < total8; i++) {
+    beat = i * 0.5;
+    sec = sectionAtBeat(sections, beat);
+    mask = masks[sec.id];
+    var local = beat - sec.startBeat;
+    var allow = !!mask.bass;
+    if (sec.id === 'intro') allow = local >= sec.bars * 2;
+    if (sec.id === 'outro' && (1 - local / (sec.bars * 4)) < 0.28) allow = false;
+    if (!allow) continue;
+    var chordStart = Math.abs(beat - Math.round(beat / 4) * 4) < 0.01 && (Math.round(beat) % 4 === 0);
+    var strong = i % 2 === 0;
+    if (chordStart || (strong && rnd() < mask.density * 0.8) || (!strong && rnd() < mask.density * 0.38)) hit[i] = true;
   }
   var steps = [];
-  for (s = 0; s < total; s++) if (hit[s]) steps.push(s);
-  var events = [];
+  for (i = 0; i < total8; i++) if (hit[i]) steps.push(i);
   for (i = 0; i < steps.length; i++) {
-    s = steps[i];
-    var rawBeat = s * 0.5;
-    var beat = applySwing(s * 2, rawBeat, swingMode, swingAmt);
-    var nextRaw = i + 1 < steps.length ? steps[i + 1] * 0.5 : bars * 4;
-    var dur = Math.max(0.18, Math.min(1.75, (nextRaw - rawBeat) * 0.92));
-    var deg = degreeAt(map, rawBeat);
+    var s = steps[i];
+    var raw = s * 0.5;
+    var swung = applySwing(s * 2, raw, swingMode, swingAmt);
+    var nextRaw = i + 1 < steps.length ? steps[i + 1] * 0.5 : totalBeats;
+    var dur = Math.max(0.2, Math.min(2.4, (nextRaw - raw) * 0.92));
+    var deg = degreeAt(map, raw);
     var chord = chordMidis(intervals, rootPc, deg, 36, 36, 52);
     var root = fitRange(midiAt(intervals, rootPc, deg, 36), 36, 48);
-    var chordStart = false;
-    for (var m = 0; m < map.length; m++) if (Math.abs(map[m].start - rawBeat) < 0.01) chordStart = true;
+    var onBar = Math.abs(raw / 4 - Math.round(raw / 4)) < 0.01;
     var midi = root;
-    if (!chordStart && rnd() > 0.32) midi = chord[Math.floor(rnd() * chord.length)];
-    if (!chordStart && rnd() < 0.16) midi = fitRange(midiAt(intervals, rootPc, deg + Math.floor(rnd() * intervals.length), 36), 36, 57);
-    var vel = (chordStart || s % 8 === 0) ? 0.82 + rnd() * 0.18 : 0.55 + rnd() * 0.3;
-    events.push({ kind: 'note', voice: 'bass', beat: beat, dur: dur, midis: [midi], vel: vel });
+    if (!onBar && rnd() > 0.35) midi = chord[Math.floor(rnd() * chord.length)];
+    if (!onBar && rnd() < 0.12) midi = fitRange(midiAt(intervals, rootPc, deg + 1 + Math.floor(rnd() * 3), 36), 36, 55);
+    events.push({
+      kind: 'note', voice: 'bass', beat: swung, dur: dur, midis: [midi],
+      vel: onBar ? 0.84 + rnd() * 0.12 : 0.58 + rnd() * 0.24
+    });
   }
-  return { events: events, density: density };
+  return events;
 }
-
-function genHarmony(rnd, bars, map, intervals, rootPc, swingMode, swingAmt) {
+function genArrangementHarmony(rnd, map, sections, masks, intervals, rootPc, swingMode, swingAmt) {
   var mode = rnd() < 0.5 ? 'stab' : 'arp';
-  var density = 0.22 + rnd() * 0.68;
   var events = [];
-  var i;
-  if (mode === 'stab') {
-    for (i = 0; i < map.length; i++) {
-      var span = map[i];
-      var chord = chordMidis(intervals, rootPc, span.degree, 60, 58, 79);
-      var spanLen = span.end - span.start;
-      var step16 = Math.round(span.start * 4);
+  for (var i = 0; i < map.length; i++) {
+    var bar = map[i];
+    var sec = sectionAtBeat(sections, bar.start + 0.01);
+    var mask = masks[sec.id];
+    if (!mask.harm) continue;
+    var localBar = (bar.start - sec.startBeat) / 4;
+    if (sec.id === 'intro' && localBar < sec.bars * 0.4) continue;
+    if (sec.id === 'outro' && (1 - (bar.start - sec.startBeat) / (sec.bars * 4)) < 0.32) continue;
+    var chord = chordMidis(intervals, rootPc, bar.degree, sec.id === 'bridge' ? 55 : 60, 55, 81);
+    var useMode = mode;
+    if (sec.id === 'chorus' || sec.id === 'chorus2' || sec.id === 'bridge' || sec.id === 'intro' || sec.id === 'outro') useMode = 'stab';
+    if (sec.id === 'verse2') useMode = mode === 'stab' ? 'arp' : 'stab';
+    if (useMode === 'stab') {
       events.push({
         kind: 'note', voice: 'poly',
-        beat: applySwing(step16, span.start, swingMode, swingAmt),
-        dur: Math.max(0.35, Math.min(1.5, spanLen * 0.8)),
-        midis: chord,
-        vel: 0.72 + rnd() * 0.2
+        beat: applySwing(Math.round(bar.start * 4), bar.start, swingMode, swingAmt),
+        dur: sec.id === 'bridge' ? 3.4 : (sec.id === 'intro' ? 2.2 : 1.25),
+        midis: chord.slice(),
+        vel: 0.68 + rnd() * 0.2
       });
-      var offs = [0.5, 1, 1.5, 2, 2.5, 3, 3.5];
-      for (var k = 0; k < offs.length; k++) {
-        var b = span.start + offs[k];
-        if (b >= span.end - 0.25) continue;
-        if (rnd() < density * 0.5) {
-          events.push({
-            kind: 'note', voice: 'poly',
-            beat: applySwing(Math.round(b * 4), b, swingMode, swingAmt),
-            dur: Math.max(0.2, Math.min(0.95, span.end - b)),
-            midis: chord,
-            vel: 0.48 + rnd() * 0.28
-          });
-        }
+      if (mask.density > 0.75 && sec.id !== 'bridge' && sec.id !== 'intro' && rnd() < 0.85) {
+        var b2 = bar.start + 2;
+        events.push({
+          kind: 'note', voice: 'poly',
+          beat: applySwing(Math.round(b2 * 4), b2, swingMode, swingAmt),
+          dur: 0.85, midis: chord.slice(), vel: 0.52 + rnd() * 0.15
+        });
       }
-    }
-  } else {
-    var step = density > 0.66 ? 0.25 : 0.5;
-    var skipP = density < 0.4 ? 0.32 : 0.06;
-    for (i = 0; i < map.length; i++) {
-      var spanA = map[i];
-      var chordA = chordMidis(intervals, rootPc, spanA.degree, 60, 60, 81);
-      var pattern = rnd();
-      var seq = chordA.slice();
-      if (pattern < 0.33) seq.reverse();
-      else if (pattern < 0.66) seq = chordA.concat(chordA.slice(0, -1).reverse());
-      if (rnd() < 0.4) seq = seq.concat(seq.map(function (n) { return Math.min(84, n + 12); }));
+    } else {
+      var step = mask.density > 0.72 ? 0.25 : 0.5;
+      var seq = chord.slice();
+      if (rnd() < 0.4) seq.reverse();
       var idx = 0;
-      var first = true;
-      for (var beat0 = spanA.start; beat0 < spanA.end - 0.01; beat0 += step) {
-        var play = first || rnd() > skipP;
-        first = false;
-        if (!play) { idx += 1; continue; }
+      for (var beat0 = bar.start; beat0 < bar.end - 0.04; beat0 += step) {
+        if (idx > 0 && rnd() < 0.12) { idx += 1; continue; }
         events.push({
           kind: 'note', voice: 'poly',
           beat: applySwing(Math.round(beat0 * 4), beat0, swingMode, swingAmt),
-          dur: step * 0.88,
+          dur: Math.max(0.12, step * 0.88),
           midis: [seq[idx % seq.length]],
-          vel: 0.55 + rnd() * 0.35
+          vel: 0.55 + rnd() * 0.3
         });
         idx += 1;
       }
     }
   }
   events.sort(function (a, b) { return a.beat - b.beat; });
-  return { events: events, mode: mode, density: density };
+  return { events: events, mode: mode };
 }
-
-function patternPeriod() {
-  for (var i = 0; i < tracks.length; i++) {
-    if (!tracks[i].generated) continue;
-    for (var c = 0; c < tracks[i].clips.length; c++) {
-      if (tracks[i].clips[c].kind === 'pattern') return tracks[i].clips[c].durationBeats;
+function createBeat(seed) {
+  var rnd = mulberry32(seed >>> 0);
+  var scale = SCALE_LIBRARY[Math.floor(rnd() * SCALE_LIBRARY.length)];
+  var rootPc = Math.floor(rnd() * 12);
+  var nextBpm = 70 + Math.floor(rnd() * 91);
+  var target = 180 + rnd() * 120;
+  var plan = planArrangement(nextBpm, target);
+  var sections = SECTION_DEFS.map(function (def, i) {
+    return {
+      id: def.id,
+      label: def.label,
+      startBar: i * plan.sectionBars,
+      bars: plan.sectionBars,
+      startBeat: i * plan.sectionBars * 4,
+      endBeat: (i + 1) * plan.sectionBars * 4,
+      color: SEC_COLORS[i % SEC_COLORS.length],
+      fill: def.id === 'outro' ? 'none' : ''
+    };
+  });
+  var styles = ['pop', 'boom-bap', 'halftime', 'drive', 'sparse'];
+  var style = styles[Math.floor(rnd() * styles.length)];
+  var swingMode = 'straight';
+  var swingAmt = 0;
+  var swingRoll = rnd();
+  if (style === 'boom-bap') { swingMode = '8th'; swingAmt = 0.2 + rnd() * 0.18; }
+  else if (swingRoll < 0.34) { swingMode = '8th'; swingAmt = 0.14 + rnd() * 0.2; }
+  else if (swingRoll < 0.5) { swingMode = '16th'; swingAmt = 0.08 + rnd() * 0.12; }
+  var masks = buildMasks(rnd, style);
+  var fillVoice = rnd() < 0.5 ? 'snare' : 'tom';
+  sections.forEach(function (sec) { if (sec.id !== 'outro') sec.fill = fillVoice; });
+  var verseProg = pickProgression(rnd, scale);
+  var chorusProg = pickProgression(rnd, scale);
+  var bridgeProg = pickProgression(rnd, scale);
+  var map = [];
+  sections.forEach(function (sec) {
+    var prog = (sec.id === 'chorus' || sec.id === 'chorus2') ? chorusProg : (sec.id === 'bridge' ? bridgeProg : verseProg);
+    for (var b = 0; b < sec.bars; b++) {
+      var degree = prog[b % prog.length];
+      if ((sec.id === 'intro' || sec.id === 'outro') && b < sec.bars / 2) degree = prog[0];
+      map.push({ start: (sec.startBar + b) * 4, end: (sec.startBar + b + 1) * 4, degree: degree, section: sec.id });
     }
-  }
-  return 0;
+  });
+  var drums = genArrangementDrums(rnd, sections, masks, style, swingMode, swingAmt, fillVoice);
+  var bassEvents = genArrangementBass(rnd, map, sections, masks, scale.intervals, rootPc, swingMode, swingAmt);
+  var harmony = genArrangementHarmony(rnd, map, sections, masks, scale.intervals, rootPc, swingMode, swingAmt);
+  sections.forEach(function (sec) {
+    var voices = {};
+    var hits = 0;
+    drums.events.forEach(function (ev) {
+      if (ev.beat >= sec.startBeat && ev.beat < sec.endBeat - 0.0001) { voices[ev.drum] = 1; hits += 1; }
+    });
+    sec.voices = Object.keys(voices);
+    sec.drumHits = hits;
+  });
+  var signature = sections.map(function (s) {
+    return s.id + ':' + s.bars + ':' + s.voices.join('+') + ':' + s.drumHits + ':' + s.fill;
+  }).join('|');
+  return {
+    seed: seed >>> 0,
+    bpm: nextBpm,
+    bars: plan.totalBars,
+    seconds: plan.seconds,
+    rootPc: rootPc,
+    scaleId: scale.id,
+    scaleName: scale.name,
+    intervals: scale.intervals.slice(),
+    progression: map,
+    swingMode: swingMode,
+    swingAmt: swingAmt,
+    style: style,
+    backbeat: drums.backbeat,
+    perc: drums.perc,
+    fillVoice: fillVoice,
+    harmonyMode: harmony.mode,
+    sections: sections,
+    signature: signature,
+    drumEvents: drums.events,
+    bassEvents: bassEvents,
+    harmonyEvents: harmony.events
+  };
 }
 
+function clipDurationSec(clip) {
+  if (!clip) return 0.05;
+  if (clip.kind === 'pattern') return Math.max(0.05, (clip.durationBeats || 0.25) * (60 / bpm));
+  if (clip.durationSec > 0) return clip.durationSec;
+  if (clip.buffer) return Math.max(0.05, clip.buffer.duration - (clip.offsetSec || 0));
+  if (clip.durationBeats) return clip.durationBeats * (60 / bpm);
+  return 0.05;
+}
 function clipDurationBeats(clip) {
-  if (clip.kind === 'pattern') return clip.durationBeats;
-  if (clip.buffer) return Math.max(0.05, clip.buffer.duration * (bpm / 60));
-  return clip.durationBeats;
+  if (!clip) return 0.25;
+  if (clip.kind === 'pattern') return Math.max(0.05, clip.durationBeats || 0.25);
+  return Math.max(0.05, clipDurationSec(clip) * (bpm / 60));
 }
-
 function arrangementBeats() {
   var beats = Math.max(4, loopBars * 4);
-  var t, c, end;
-  for (t = 0; t < tracks.length; t++) {
-    for (c = 0; c < tracks[t].clips.length; c++) {
-      end = tracks[t].clips[c].startBeat + clipDurationBeats(tracks[t].clips[c]);
+  for (var t = 0; t < tracks.length; t++) {
+    for (var c = 0; c < tracks[t].clips.length; c++) {
+      var end = tracks[t].clips[c].startBeat + clipDurationBeats(tracks[t].clips[c]);
       if (end > beats) beats = end;
     }
   }
-  beats = Math.ceil(beats / 4) * 4;
-  var period = patternPeriod();
-  if (period >= 4) beats = Math.ceil(beats / period) * period;
-  return Math.max(period || 4, beats);
+  return Math.ceil(beats / 4) * 4;
 }
-
 function timelineBeats() {
-  var b = Math.max(arrangementBeats(), 16 * 4);
-  if (extending()) b = Math.max(b, Math.ceil(unwrappedBeat() + 4));
-  var t, c, end;
-  for (t = 0; t < tracks.length; t++) {
-    for (c = 0; c < tracks[t].clips.length; c++) {
-      end = tracks[t].clips[c].startBeat + clipDurationBeats(tracks[t].clips[c]);
-      if (end + 8 > b) b = end + 8;
-    }
-  }
-  return Math.min(64 * 4, Math.ceil(b / 4) * 4);
+  var b = Math.max(arrangementBeats() + 16, 32);
+  if (extending()) b = Math.max(b, linearBeat() + 8);
+  return Math.ceil(b / 4) * 4;
 }
-
 function isRecording() {
   for (var i = 0; i < tracks.length; i++) if (tracks[i].capturing) return true;
   return false;
 }
-
-function unwrappedBeat() {
+function extending() { return isRecording() && !loopOn; }
+function linearBeat() {
   if (!playing || !ctx) return positionBeat;
   var elapsed = ctx.currentTime - originAudioTime;
   if (elapsed < 0) elapsed = 0;
   return originBeat + elapsed * (bpm / 60);
 }
-
-function displayBeat() {
-  var w = unwrappedBeat();
-  if (loopOn && !extending()) {
-    var arr = arrangementBeats();
-    if (arr <= 0) return 0;
-    return ((w % arr) + arr) % arr;
+function musicalBeatFromLinear(w) {
+  if (!(loopOn && !extending())) return Math.max(0, w);
+  if (w < loopEndBeat) return Math.max(0, w);
+  var len = loopEndBeat - loopStartBeat;
+  if (len <= 0.001) return loopStartBeat;
+  var over = (w - loopEndBeat) % len;
+  if (over < 0) over += len;
+  return loopStartBeat + over;
+}
+function displayBeat() { return musicalBeatFromLinear(linearBeat()); }
+function beatToAudioTime(unwrapped) { return originAudioTime + (unwrapped - originBeat) * (60 / bpm); }
+function currentLoopGen(w) {
+  if (!(loopOn && !extending())) return 0;
+  if (w < loopEndBeat) return 0;
+  var len = loopEndBeat - loopStartBeat;
+  if (len <= 0.001) return 0;
+  return 1 + Math.floor((w - loopEndBeat) / len);
+}
+function linearTimesForMusical(E, b0, b1) {
+  var out = [];
+  function push(u) {
+    if (u >= b0 - 0.001 && u < b1 + 0.001) out.push(u);
   }
-  return Math.max(0, w);
+  if (!(loopOn && !extending())) { push(E); return out; }
+  if (E < loopEndBeat - 0.0001) push(E);
+  if (E >= loopStartBeat - 0.0001 && E < loopEndBeat - 0.0001) {
+    var len = loopEndBeat - loopStartBeat;
+    if (len > 0.001) {
+      var base = loopEndBeat + (E - loopStartBeat);
+      var k0 = Math.floor((b0 - base) / len) - 1;
+      var k1 = Math.floor((b1 - base) / len) + 1;
+      for (var k = k0; k <= k1; k++) {
+        var u = base + k * len;
+        if (u >= loopEndBeat - 0.0001) push(u);
+      }
+    }
+  }
+  return out;
 }
-
-function extending() {
-  return isRecording() && !loopOn;
-}
-
-function beatToAudioTime(unwrapped) {
-  return originAudioTime + (unwrapped - originBeat) * (60 / bpm);
-}
-
 function trackAudible(track) {
   if (track.muted) return false;
   var anySolo = false;
   for (var i = 0; i < tracks.length; i++) if (tracks[i].solo) anySolo = true;
-  if (anySolo) return track.solo;
+  if (anySolo) return !!track.solo;
   return true;
+}
+function quantizeBeat(beat) {
+  if (snapToBar) return Math.round(beat / 4) * 4;
+  return Math.round(beat * 4) / 4;
+}
+function defaultColor(track) {
+  if (track.color) return track.color;
+  if (track.role === 'drums') return '#c4842a';
+  if (track.role === 'bass') return '#1f8a84';
+  if (track.role === 'harmony') return '#7a62b8';
+  if (track.type === 'video') return '#2a4d73';
+  return '#3d6b4f';
 }
 
 function ensureAudio() {
   if (ctx) return ctx;
   var AC = window.AudioContext || window.webkitAudioContext;
   ctx = new AC();
-  master = ctx.createGain();
-  master.gain.value = masterVol;
-  clipper = makeClipper(ctx);
-  compressor = ctx.createDynamicsCompressor();
-  compressor.threshold.value = -12;
-  compressor.knee.value = 18;
-  compressor.ratio.value = 2.8;
-  compressor.attack.value = 0.006;
-  compressor.release.value = 0.16;
-  compressor.connect(clipper);
-  clipper.connect(master);
-  master.connect(ctx.destination);
-  if (!workletUrl) {
-    workletUrl = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'application/javascript' }));
-  }
+  masterChain = createMasterChain(ctx, ctx.destination);
+  if (!workletUrl) workletUrl = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'application/javascript' }));
   return ctx;
 }
-
-function makeClipper(context) {
-  var ws = context.createWaveShaper();
-  var n = 1024;
-  var curve = new Float32Array(n);
-  for (var i = 0; i < n; i++) {
-    var x = (i / (n - 1)) * 2 - 1;
-    curve[i] = Math.tanh(x * 1.25);
+function createMasterChain(context, destination) {
+  var mix = context.createGain();
+  var fader = context.createGain();
+  fader.gain.value = masterVol;
+  var limiter = context.createDynamicsCompressor();
+  limiter.threshold.value = -1.2;
+  limiter.knee.value = 0;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.08;
+  mix.connect(fader);
+  fader.connect(limiter);
+  limiter.connect(destination);
+  var length = Math.floor(context.sampleRate * 1.5);
+  var impulse = context.createBuffer(2, Math.max(1, length), context.sampleRate);
+  for (var c = 0; c < 2; c++) {
+    var data = impulse.getChannelData(c);
+    for (var i = 0; i < data.length; i++) {
+      var t = i / data.length;
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.8) * (c ? 0.88 : 1);
+    }
   }
-  ws.curve = curve;
-  ws.oversample = 'none';
-  return ws;
+  var reverb = context.createConvolver();
+  reverb.buffer = impulse;
+  var revGain = context.createGain();
+  revGain.gain.value = 0.8;
+  reverb.connect(revGain);
+  revGain.connect(mix);
+  var delayIn = context.createGain();
+  var delay = context.createDelay(1.5);
+  delay.delayTime.value = Math.min(1.2, (60 / Math.max(40, bpm)) * 0.75);
+  var fb = context.createGain();
+  fb.gain.value = 0.32;
+  var dFilt = context.createBiquadFilter();
+  dFilt.type = 'lowpass';
+  dFilt.frequency.value = 2600;
+  var dWet = context.createGain();
+  dWet.gain.value = 0.8;
+  delayIn.connect(delay);
+  delay.connect(dFilt);
+  dFilt.connect(fb);
+  fb.connect(delay);
+  dFilt.connect(dWet);
+  dWet.connect(mix);
+  return { mix: mix, fader: fader, limiter: limiter, reverb: reverb, delayIn: delayIn, delay: delay };
 }
-
+function applyComp(comp, track) {
+  if (track.compOn) {
+    comp.threshold.value = track.compThreshold == null ? -24 : track.compThreshold;
+    comp.knee.value = 8;
+    comp.ratio.value = Math.max(1, track.compRatio == null ? 4 : track.compRatio);
+    comp.attack.value = 0.008;
+    comp.release.value = 0.14;
+  } else {
+    comp.threshold.value = 0;
+    comp.knee.value = 0;
+    comp.ratio.value = 1;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.05;
+  }
+}
+function applyStripValues(strip, track, live) {
+  var level = trackAudible(track) ? track.volume : 0;
+  var now = (live && ctx) ? ctx.currentTime : 0;
+  function setParam(param, value) {
+    if (live && ctx) param.setTargetAtTime(value, now, 0.02);
+    else param.value = value;
+  }
+  if (live && ctx && level === 0) strip.fader.gain.setValueAtTime(0, now);
+  else setParam(strip.fader.gain, level);
+  setParam(strip.panner.pan, clamp(track.pan || 0, -1, 1));
+  setParam(strip.low.gain, track.eqLow || 0);
+  setParam(strip.mid.gain, track.eqMid || 0);
+  setParam(strip.high.gain, track.eqHigh || 0);
+  if (live && ctx && !(track.reverbSend > 0)) strip.revSend.gain.setValueAtTime(0, now);
+  else setParam(strip.revSend.gain, Math.max(0, track.reverbSend || 0));
+  if (live && ctx && !(track.delaySend > 0)) strip.delSend.gain.setValueAtTime(0, now);
+  else setParam(strip.delSend.gain, Math.max(0, track.delaySend || 0));
+  applyComp(strip.comp, track);
+}
+function buildStrip(context, track, chain) {
+  var input = context.createGain();
+  var low = context.createBiquadFilter();
+  low.type = 'lowshelf';
+  low.frequency.value = 140;
+  var mid = context.createBiquadFilter();
+  mid.type = 'peaking';
+  mid.frequency.value = 1000;
+  mid.Q.value = 0.85;
+  var high = context.createBiquadFilter();
+  high.type = 'highshelf';
+  high.frequency.value = 5200;
+  var comp = context.createDynamicsCompressor();
+  var fader = context.createGain();
+  var panner = context.createStereoPanner();
+  var revSend = context.createGain();
+  var delSend = context.createGain();
+  var analyser = context.createAnalyser();
+  analyser.fftSize = 256;
+  input.connect(low);
+  low.connect(mid);
+  mid.connect(high);
+  high.connect(comp);
+  comp.connect(fader);
+  fader.connect(panner);
+  panner.connect(chain.mix);
+  fader.connect(revSend);
+  fader.connect(delSend);
+  revSend.connect(chain.reverb);
+  delSend.connect(chain.delayIn);
+  panner.connect(analyser);
+  var strip = {
+    input: input, low: low, mid: mid, high: high, comp: comp, fader: fader,
+    panner: panner, revSend: revSend, delSend: delSend, analyser: analyser
+  };
+  applyStripValues(strip, track, false);
+  return strip;
+}
+function ensureStrip(track) {
+  var existing = strips.get(track.id);
+  if (existing) return existing;
+  ensureAudio();
+  var strip = buildStrip(ctx, track, masterChain);
+  strips.set(track.id, strip);
+  return strip;
+}
+function destroyStrip(id) {
+  var s = strips.get(id);
+  if (!s) return;
+  ['input','low','mid','high','comp','fader','panner','revSend','delSend','analyser'].forEach(function (k) {
+    try { s[k].disconnect(); } catch (e) {}
+  });
+  strips.delete(id);
+}
+function applyStrip(track) {
+  var s = strips.get(track.id);
+  if (s) applyStripValues(s, track, true);
+}
+function own(node, stopAt) {
+  if (ctx && node && node.context === ctx) owned.push({ node: node, stopAt: stopAt || 0 });
+}
+function silence() {
+  var now = ctx ? ctx.currentTime : 0;
+  for (var i = 0; i < owned.length; i++) {
+    var n = owned[i].node;
+    try { if (n.stop) n.stop(now); } catch (e) {}
+    try { n.disconnect(); } catch (e2) {}
+  }
+  owned = [];
+  scheduled = new Set();
+  schedList = [];
+}
+function sweepOwned() {
+  if (!ctx || owned.length < 800) return;
+  var now = ctx.currentTime;
+  var keep = [];
+  for (var i = 0; i < owned.length; i++) {
+    if (owned[i].stopAt && owned[i].stopAt < now - 0.3) continue;
+    keep.push(owned[i]);
+  }
+  owned = keep;
+}
+function markSched(key, u) {
+  if (scheduled.has(key)) return false;
+  scheduled.add(key);
+  schedList.push({ k: key, u: u });
+  return true;
+}
+function sweepSched(b0) {
+  if (schedList.length < 5000) return;
+  var next = [];
+  var set = new Set();
+  for (var i = 0; i < schedList.length; i++) {
+    if (schedList[i].u >= b0 - 4) {
+      next.push(schedList[i]);
+      set.add(schedList[i].k);
+    }
+  }
+  schedList = next;
+  scheduled = set;
+}
+function stopBuffersBefore(gen) {
+  var now = ctx ? ctx.currentTime : 0;
+  for (var i = 0; i < owned.length; i++) {
+    var n = owned[i].node;
+    if (n && n.__buf && n.__gen < gen) {
+      try { n.stop(now); } catch (e) {}
+      n.__buf = false;
+    }
+  }
+}
 function getNoise(context) {
   var cached = noiseCache.get(context);
   if (cached) return cached;
@@ -966,11 +1327,7 @@ function getNoise(context) {
   noiseCache.set(context, buffer);
   return buffer;
 }
-
-function clampFreq(context, freq) {
-  return Math.max(30, Math.min(freq, context.sampleRate / 2 - 300));
-}
-
+function clampFreq(context, freq) { return Math.max(30, Math.min(freq, context.sampleRate / 2 - 200)); }
 function envGain(gain, time, dur, peak) {
   var p = Math.max(0.001, peak);
   var a = Math.min(0.012, Math.max(0.004, dur * 0.2));
@@ -980,7 +1337,6 @@ function envGain(gain, time, dur, peak) {
   if (sustainAt > time + a + 0.004) gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, p * 0.62), sustainAt);
   gain.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(dur, a + 0.02));
 }
-
 function noiseBurst(context, dest, time, dur, type, freq, q, gainVal) {
   var src = context.createBufferSource();
   src.buffer = getNoise(context);
@@ -995,10 +1351,11 @@ function noiseBurst(context, dest, time, dur, type, freq, q, gainVal) {
   src.connect(filter);
   filter.connect(g);
   g.connect(dest);
-  src.start(time, startOffset);
-  src.stop(time + dur + 0.02);
+  var stopAt = time + dur + 0.02;
+  src.start(time, Math.max(0, startOffset));
+  src.stop(stopAt);
+  own(src, stopAt); own(filter, stopAt); own(g, stopAt);
 }
-
 function tone(context, dest, time, stopAt, type, freq, freq2, peak) {
   var osc = context.createOscillator();
   osc.type = type;
@@ -1010,17 +1367,10 @@ function tone(context, dest, time, stopAt, type, freq, freq2, peak) {
   g.connect(dest);
   osc.start(time);
   osc.stop(stopAt);
+  own(osc, stopAt);
+  own(g, stopAt);
 }
-
-function trigger(context, dest, ev, time) {
-  if (time < 0) time = 0;
-  var live = context.currentTime || 0;
-  if (context === ctx && time < live) time = live + 0.001;
-  if (ev.kind === 'drum') playDrum(context, dest, ev, time);
-  else playNote(context, dest, ev, time);
-}
-
-function playDrum(context, dest, ev, time) {
+function playDrumRaw(context, dest, ev, time) {
   var v = ev.vel || 0.8;
   if (ev.drum === 'kick') {
     tone(context, dest, time, time + 0.42, 'sine', 168, 46, 0.95 * v);
@@ -1056,11 +1406,26 @@ function playDrum(context, dest, ev, time) {
     tone(context, dest, time, time + 0.28, 'sine', 176, 78, 0.48 * v);
     return;
   }
-  if (ev.drum === 'shaker') {
-    noiseBurst(context, dest, time, 0.07, 'highpass', clampFreq(context, 5000), 0.5, 0.22 * v);
-  }
+  if (ev.drum === 'shaker') noiseBurst(context, dest, time, 0.07, 'highpass', clampFreq(context, 5000), 0.5, 0.22 * v);
 }
-
+function playDrum(context, dest, ev, time) {
+  var map = hitCache.get(context);
+  var buf = map && map[ev.drum];
+  if (buf) {
+    var src = context.createBufferSource();
+    src.buffer = buf;
+    var g = context.createGain();
+    g.gain.setValueAtTime(Math.max(0.001, ev.vel || 0.8), Math.max(0, time));
+    src.connect(g);
+    g.connect(dest);
+    var stopAt = time + buf.duration + 0.02;
+    try { src.start(Math.max(0, time)); } catch (e) { return; }
+    own(src, stopAt);
+    own(g, stopAt);
+    return;
+  }
+  playDrumRaw(context, dest, ev, time);
+}
 function playNote(context, dest, ev, time) {
   var durSec = Math.max(0.06, (ev.dur || 0.5) * (60 / bpm));
   var vel = ev.vel || 0.8;
@@ -1089,8 +1454,10 @@ function playNote(context, dest, ev, time) {
     subG.gain.value = 0.55;
     sub.connect(subG);
     subG.connect(g);
+    var stopAt = time + durSec + 0.02;
     saw.start(time); sub.start(time);
-    saw.stop(time + durSec + 0.02); sub.stop(time + durSec + 0.02);
+    saw.stop(stopAt); sub.stop(stopAt);
+    own(saw, stopAt); own(sub, stopAt); own(g, stopAt); own(filter, stopAt); own(subG, stopAt);
     return;
   }
   var polyFilter = context.createBiquadFilter();
@@ -1103,6 +1470,8 @@ function playNote(context, dest, ev, time) {
   envGain(pg, time, durSec + 0.04, 0.2 * vel);
   polyFilter.connect(pg);
   pg.connect(dest);
+  var pStop = time + durSec + 0.06;
+  own(polyFilter, pStop); own(pg, pStop);
   for (var i = 0; i < ev.midis.length; i++) {
     var f = midiToFreq(ev.midis[i]);
     var o1 = context.createOscillator();
@@ -1117,157 +1486,225 @@ function playNote(context, dest, ev, time) {
     o2.connect(og);
     og.connect(polyFilter);
     o1.start(time); o2.start(time);
-    o1.stop(time + durSec + 0.06); o2.stop(time + durSec + 0.06);
+    o1.stop(pStop); o2.stop(pStop);
+    own(o1, pStop); own(o2, pStop); own(og, pStop);
   }
 }
-
-function silence() {
-  for (var i = 0; i < owned.length; i++) {
-    try { owned[i].disconnect(); } catch (e) {}
+function trigger(context, dest, ev, time, gainMul) {
+  var mul = gainMul == null ? 1 : gainMul;
+  if (mul < 0.001) return;
+  if (time < 0) time = 0;
+  if (context === ctx) {
+    var live = ctx.currentTime || 0;
+    if (time < live) time = live + 0.001;
   }
-  owned = [];
-  trackGains.forEach(function (g) { try { g.disconnect(); } catch (e) {} });
-  trackGains = new Map();
-  if (bus) { try { bus.disconnect(); } catch (e2) {} bus = null; }
-  scheduled = new Set();
-}
-
-function ensureBus() {
-  if (!bus) {
-    bus = ctx.createGain();
-    bus.connect(compressor);
+  var use = ev;
+  if (mul !== 1) {
+    use = {
+      kind: ev.kind, drum: ev.drum, voice: ev.voice, beat: ev.beat,
+      dur: ev.dur, midis: ev.midis, vel: (ev.vel || 0.8) * mul
+    };
   }
-  return bus;
+  if (use.kind === 'drum') playDrum(context, dest, use, time);
+  else playNote(context, dest, use, time);
 }
-
-function ensureTrackGain(track) {
-  var g = trackGains.get(track.id);
-  if (!g) {
-    g = connectTrackGraph(ctx, track, ensureBus(), owned);
-    trackGains.set(track.id, g);
+async function renderHitBuffer(rate, drum) {
+  var dur = HIT_SEC[drum] || 0.2;
+  var offline = new OfflineAudioContext(1, Math.max(8, Math.ceil(rate * dur)), rate);
+  var dest = offline.createGain();
+  dest.connect(offline.destination);
+  playDrumRaw(offline, dest, { kind: 'drum', drum: drum, vel: 1 }, 0.004);
+  return offline.startRendering();
+}
+async function prepareHits(context) {
+  if (!context || hitCache.has(context)) return;
+  var names = ['kick','snare','clap','hat','openhat','rim','tom','shaker'];
+  var map = {};
+  for (var i = 0; i < names.length; i++) {
+    try { map[names[i]] = await renderHitBuffer(context.sampleRate, names[i]); }
+    catch (e) { map[names[i]] = null; }
   }
-  return g;
+  hitCache.set(context, map);
 }
-
-function connectTrackGraph(context, track, busNode, store) {
-  var g = context.createGain();
-  g.gain.value = trackAudible(track) ? track.volume : 0;
-  g.connect(busNode);
-  if (track.role === 'harmony') {
-    var delay = context.createDelay(1.5);
-    delay.delayTime.value = Math.min(1.2, (60 / bpm) * 0.75);
-    var toneF = context.createBiquadFilter();
-    toneF.type = 'lowpass';
-    toneF.frequency.value = 2400;
-    var fb = context.createGain();
-    fb.gain.value = 0.22;
-    var wet = context.createGain();
-    wet.gain.value = 0.18;
-    g.connect(delay);
-    delay.connect(toneF);
-    toneF.connect(fb);
-    fb.connect(delay);
-    toneF.connect(wet);
-    wet.connect(busNode);
-    if (store) store.push(delay, toneF, fb, wet, g);
+function envelopeAtBeats(clip, localBeat) {
+  var g = clip.gain == null ? 1 : clip.gain;
+  var durSec = clip.kind === 'pattern' ? (clip.durationBeats * (60 / bpm)) : clipDurationSec(clip);
+  var t = localBeat * (60 / bpm);
+  var fi = clip.fadeIn || 0;
+  var fo = clip.fadeOut || 0;
+  var a = 1;
+  if (fi > 0.0001) a *= clamp(t / fi, 0, 1);
+  if (fo > 0.0001) a *= clamp((durSec - t) / fo, 0, 1);
+  if (t < -0.0001 || t > durSec + 0.0001) a = 0;
+  return Math.max(0, g * a);
+}
+function applyAudioEnvelope(param, clip, when, offsetBeats, durSec) {
+  var g = clip.gain == null ? 1 : clip.gain;
+  var points = [];
+  function add(t, v) { points.push({ t: Math.max(when, t), v: Math.max(0.0001, v) }); }
+  add(when, envelopeAtBeats(clip, offsetBeats));
+  var totalSec = clip.kind === 'pattern' ? clip.durationBeats * (60 / bpm) : clipDurationSec(clip);
+  var t0 = offsetBeats * (60 / bpm);
+  var fi = clip.fadeIn || 0;
+  var fo = clip.fadeOut || 0;
+  if (fi > 0.001 && t0 < fi) add(when + (fi - t0), g);
+  if (fo > 0.001) {
+    var foStart = totalSec - fo;
+    if (foStart > t0) add(when + (foStart - t0), g);
+    add(when + durSec, 0.0001);
+  } else add(when + Math.max(0.001, durSec), g);
+  points.sort(function (a, b) { return a.t - b.t; });
+  param.setValueAtTime(points[0].v, points[0].t);
+  var lastT = points[0].t;
+  for (var i = 1; i < points.length; i++) {
+    var t = Math.max(points[i].t, lastT + 0.001);
+    param.linearRampToValueAtTime(points[i].v, t);
+    lastT = t;
   }
-  return g;
 }
-
-function updateGains() {
-  if (!ctx || !playing) return;
-  tracks.forEach(function (t) {
-    var g = trackGains.get(t.id);
-    if (!g) return;
-    var level = trackAudible(t) ? t.volume : 0;
-    if (level === 0) g.gain.setValueAtTime(0, ctx.currentTime);
-    else g.gain.setTargetAtTime(level, ctx.currentTime, 0.015);
-  });
+function scheduleClick(time, accent) {
+  if (!ctx || !masterChain) return;
+  var osc = ctx.createOscillator();
+  var g = ctx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(accent ? 1760 : 1180, time);
+  g.gain.setValueAtTime(accent ? 0.16 : 0.08, time);
+  g.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
+  osc.connect(g);
+  g.connect(masterChain.fader);
+  osc.start(time);
+  osc.stop(time + 0.05);
+  own(osc, time + 0.05);
+  own(g, time + 0.05);
 }
-
+function startAudioClip(track, clip, linearAt, offsetBeats, gen) {
+  if (!clip.buffer || !ctx) return;
+  var strip = ensureStrip(track);
+  var when = beatToAudioTime(linearAt);
+  if (when < ctx.currentTime - 0.08) when = ctx.currentTime + 0.01;
+  var offsetSec = (clip.offsetSec || 0) + Math.max(0, offsetBeats) * (60 / bpm);
+  var durSec = clipDurationSec(clip) - Math.max(0, offsetBeats) * (60 / bpm);
+  if (!(durSec > 0.02)) return;
+  if (offsetSec >= clip.buffer.duration - 0.005) return;
+  durSec = Math.min(durSec, clip.buffer.duration - offsetSec);
+  var src = ctx.createBufferSource();
+  src.buffer = clip.buffer;
+  src.__buf = true;
+  src.__gen = gen;
+  src.__when = when;
+  var g = ctx.createGain();
+  applyAudioEnvelope(g.gain, clip, when, Math.max(0, offsetBeats), durSec);
+  src.connect(g);
+  g.connect(strip.input);
+  try { src.start(when, Math.max(0, offsetSec), durSec); } catch (e) { return; }
+  own(src, when + durSec + 0.05);
+  own(g, when + durSec + 0.05);
+}
+function scheduleAudio(track, clip, b0, b1) {
+  var start = clip.startBeat;
+  var dur = clipDurationBeats(clip);
+  var end = start + dur;
+  var times = linearTimesForMusical(start, b0, b1);
+  var startedGen = {};
+  for (var i = 0; i < times.length; i++) {
+    var u = times[i];
+    var key = clip.id + ':a:' + Math.round(u * 1000);
+    if (!markSched(key, u)) continue;
+    var gen = currentLoopGen(u);
+    markSched(clip.id + ':join:' + gen, u);
+    startAudioClip(track, clip, u, 0, gen);
+    startedGen[gen] = 1;
+  }
+  var mLin = Math.max(b0, originBeat);
+  var genNow = currentLoopGen(mLin);
+  if (startedGen[genNow]) return;
+  var joinKey = clip.id + ':join:' + genNow;
+  if (scheduled.has(joinKey)) return;
+  var m = musicalBeatFromLinear(mLin + 0.01);
+  if (m > start + 0.03 && m < end - 0.03) {
+    markSched(joinKey, mLin);
+    startAudioClip(track, clip, mLin, m - start, genNow);
+  }
+}
+function schedulePattern(track, clip, b0, b1) {
+  var dest = ensureStrip(track).input;
+  var off = clip.offsetBeats || 0;
+  var dur = clip.durationBeats || 0;
+  for (var i = 0; i < clip.events.length; i++) {
+    var ev = clip.events[i];
+    if (ev.beat < off - 0.0001 || ev.beat >= off + dur - 0.0001) continue;
+    var E = clip.startBeat + (ev.beat - off);
+    var times = linearTimesForMusical(E, b0, b1);
+    for (var n = 0; n < times.length; n++) {
+      var u = times[n];
+      var key = clip.id + ':p:' + i + ':' + Math.round(u * 1000);
+      if (!markSched(key, u)) continue;
+      var when = beatToAudioTime(u);
+      if (when < ctx.currentTime - 0.06 || when > ctx.currentTime + 0.55) continue;
+      trigger(ctx, dest, ev, when, envelopeAtBeats(clip, ev.beat - off));
+    }
+  }
+}
 function scheduleWindow() {
   if (!playing || !ctx) return;
   var now = ctx.currentTime;
-  var t0 = now - 0.03;
-  var t1 = now + 0.32;
-  var b0 = originBeat + (t0 - originAudioTime) * (bpm / 60);
-  var b1 = originBeat + (t1 - originAudioTime) * (bpm / 60);
-  var arr = arrangementBeats();
+  var bps = bpm / 60;
+  var b0 = originBeat + (now - 0.04 - originAudioTime) * bps;
+  var b1 = originBeat + (now + 0.36 - originAudioTime) * bps;
+  var gen = currentLoopGen(linearBeat());
+  if (gen !== audioGen) {
+    stopBuffersBefore(gen);
+    audioGen = gen;
+  }
+  sweepOwned();
+  sweepSched(b0);
+  if (metronomeOn) {
+    var n0 = Math.floor(b0);
+    var n1 = Math.floor(b1);
+    for (var n = n0; n <= n1; n++) {
+      if (n < 0) continue;
+      if (!markSched('metro:' + n, n)) continue;
+      var when = beatToAudioTime(n);
+      if (when < now - 0.05) continue;
+      var musical = musicalBeatFromLinear(n);
+      scheduleClick(Math.max(when, now + 0.001), Math.round(musical) % 4 === 0);
+    }
+  }
   for (var ti = 0; ti < tracks.length; ti++) {
     var track = tracks[ti];
+    ensureStrip(track);
     for (var ci = 0; ci < track.clips.length; ci++) {
       var clip = track.clips[ci];
-      if (clip.kind === 'pattern' && clip.events) schedulePattern(track, clip, b0, b1, arr);
-      else if (clip.buffer) scheduleAudio(track, clip, b0, b1, arr);
+      if (clip.kind === 'pattern' && clip.events) schedulePattern(track, clip, b0, b1);
+      else if (clip.buffer) scheduleAudio(track, clip, b0, b1);
     }
   }
 }
-
-function schedulePattern(track, clip, b0, b1, arr) {
-  var period = clip.durationBeats;
-  if (!(period > 0)) return;
-  var dest = ensureTrackGain(track);
-  for (var i = 0; i < clip.events.length; i++) {
-    var ev = clip.events[i];
-    var first = clip.startBeat + ev.beat;
-    var n0 = Math.floor((b0 - first) / period) - 1;
-    var n1 = Math.floor((b1 - first) / period) + 1;
-    if (n0 < 0) n0 = 0;
-    for (var n = n0; n <= n1; n++) {
-      var u = first + n * period;
-      if (u < -0.001) continue;
-      if (!loopOn && !extending() && u >= arr + 0.001) continue;
-      var key = clip.id + ':p:' + i + ':' + n;
-      if (scheduled.has(key)) continue;
-      var time = beatToAudioTime(u);
-      if (time < ctx.currentTime - 0.04 || time > ctx.currentTime + 0.36) continue;
-      scheduled.add(key);
-      trigger(ctx, dest, ev, time);
-    }
-  }
-}
-
-function scheduleAudio(track, clip, b0, b1, arr) {
-  var dest = ensureTrackGain(track);
-  var looping = loopOn;
-  var n0 = looping ? Math.max(0, Math.floor(b0 / arr) - 1) : 0;
-  var n1 = looping ? Math.floor(b1 / arr) + 1 : 0;
-  for (var n = n0; n <= n1; n++) {
-    var u = n * arr + clip.startBeat;
-    var key = clip.id + ':a:' + n;
-    if (scheduled.has(key)) continue;
-    var time = beatToAudioTime(u);
-    if (time < ctx.currentTime - 0.05 || time > ctx.currentTime + 0.36) continue;
-    scheduled.add(key);
-    var src = ctx.createBufferSource();
-    src.buffer = clip.buffer;
-    src.connect(dest);
-    try { src.start(Math.max(time, ctx.currentTime + 0.001)); } catch (e) {}
-  }
-}
-
 async function onPlay() {
   if (playing || starting) return;
   starting = true;
   try {
-    var context = ensureAudio();
-    await context.resume();
+    ensureAudio();
+    await ctx.resume();
+    await prepareHits(ctx);
     if (!loopOn && positionBeat >= arrangementBeats() - 0.05) positionBeat = 0;
+    if (loopOn && positionBeat >= loopEndBeat - 0.001) positionBeat = loopStartBeat;
     playing = true;
-    originAudioTime = context.currentTime + 0.06;
+    originAudioTime = ctx.currentTime + 0.05;
     originBeat = positionBeat;
+    audioGen = currentLoopGen(originBeat);
     scheduled = new Set();
-    ensureBus();
+    schedList = [];
+    for (var i = 0; i < tracks.length; i++) ensureStrip(tracks[i]);
     if (timer) clearInterval(timer);
     timer = setInterval(scheduleWindow, 25);
     scheduleWindow();
     paintTransport();
-  } finally {
-    starting = false;
-  }
+  } finally { starting = false; }
 }
-
 async function onStop() {
+  countToken += 1;
+  countingIn = false;
   if (playing || isRecording()) await transportStop(false);
   else {
     positionBeat = 0;
@@ -1275,7 +1712,6 @@ async function onStop() {
     paintTransport();
   }
 }
-
 async function transportStop(rewind) {
   var endDisplay = playing ? displayBeat() : positionBeat;
   var wasRecording = isRecording();
@@ -1290,112 +1726,133 @@ async function transportStop(rewind) {
   updatePlayhead();
   removeGhosts();
 }
-
 function pauseClipVideos() {
-  document.querySelectorAll('video.clip-video').forEach(function (v) {
-    try { v.pause(); } catch (e) {}
-  });
+  document.querySelectorAll('video.clip-video').forEach(function (v) { try { v.pause(); } catch (e) {} });
 }
-
+function resyncPlayback() {
+  if (!playing || !ctx) return;
+  var pos = displayBeat();
+  silence();
+  originAudioTime = ctx.currentTime + 0.04;
+  originBeat = pos;
+  positionBeat = pos;
+  audioGen = currentLoopGen(pos);
+  scheduleWindow();
+}
 async function renderOffline(options) {
   options = options || {};
-  var rate = ctx ? ctx.sampleRate : 44100;
+  ensureAudio();
+  var rate = ctx.sampleRate || 44100;
+  var startBeat = options.startBeat || 0;
   var arr = arrangementBeats();
-  var seconds = arr * (60 / bpm) + 0.75;
+  var beats = Math.max(0.25, arr - startBeat);
+  var seconds = beats * (60 / bpm) + 0.5;
   if (options.maxSeconds) seconds = Math.min(seconds, options.maxSeconds);
   var length = Math.max(1, Math.ceil(seconds * rate));
   var offline = new OfflineAudioContext(2, length, rate);
-  var oMaster = offline.createGain();
-  oMaster.gain.value = masterVol;
-  var oClip = makeClipper(offline);
-  var oComp = offline.createDynamicsCompressor();
-  oComp.threshold.value = -12;
-  oComp.knee.value = 18;
-  oComp.ratio.value = 2.8;
-  oComp.attack.value = 0.006;
-  oComp.release.value = 0.16;
-  oComp.connect(oClip);
-  oClip.connect(oMaster);
-  oMaster.connect(offline.destination);
-  var oBus = offline.createGain();
-  oBus.connect(oComp);
+  await prepareHits(offline);
+  var chain = createMasterChain(offline, offline.destination);
+  chain.fader.gain.value = masterVol;
   var secPer = 60 / bpm;
+  var noteCount = 0;
   for (var ti = 0; ti < tracks.length; ti++) {
     var track = tracks[ti];
     if (options.onlyRole && track.role !== options.onlyRole) continue;
     if (!trackAudible(track)) continue;
-    var dest = connectTrackGraph(offline, track, oBus, null);
+    var strip = buildStrip(offline, track, chain);
     for (var ci = 0; ci < track.clips.length; ci++) {
       var clip = track.clips[ci];
       if (clip.kind === 'pattern' && clip.events) {
-        var period = clip.durationBeats;
+        var off = clip.offsetBeats || 0;
+        var dur = clip.durationBeats || 0;
         for (var i = 0; i < clip.events.length; i++) {
           var ev = clip.events[i];
-          for (var n = 0; n < 512; n++) {
-            var beat = clip.startBeat + ev.beat + n * period;
-            if (beat >= arr - 0.001) break;
-            var when = beat * secPer;
-            if (when >= seconds) break;
-            trigger(offline, dest, ev, when);
-          }
+          if (ev.beat < off - 0.0001 || ev.beat >= off + dur - 0.0001) continue;
+          var E = clip.startBeat + (ev.beat - off);
+          if (E < startBeat - 0.0001 || E >= arr - 0.0001) continue;
+          var when = (E - startBeat) * secPer;
+          if (when < -0.001 || when >= seconds) continue;
+          if (options.countDrum && ev.drum === options.countDrum) noteCount += 1;
+          trigger(offline, strip.input, ev, Math.max(0, when), envelopeAtBeats(clip, ev.beat - off));
         }
       } else if (clip.buffer) {
-        var whenAudio = clip.startBeat * secPer;
-        if (whenAudio < seconds) {
+        var cStart = clip.startBeat;
+        var cDur = clipDurationBeats(clip);
+        var localSkip = Math.max(0, startBeat - cStart);
+        if (localSkip >= cDur) continue;
+        var whenA = Math.max(0, (cStart - startBeat) * secPer);
+        var offsetSec = (clip.offsetSec || 0) + localSkip * secPer;
+        var playSec = (cDur - localSkip) * secPer;
+        if (offsetSec >= clip.buffer.duration - 0.005) continue;
+        playSec = Math.min(playSec, clip.buffer.duration - offsetSec, Math.max(0, seconds - whenA));
+        if (playSec > 0.01) {
           var src = offline.createBufferSource();
           src.buffer = clip.buffer;
-          src.connect(dest);
-          src.start(Math.max(0, whenAudio));
+          var g = offline.createGain();
+          applyAudioEnvelope(g.gain, clip, whenA, localSkip, playSec);
+          src.connect(g);
+          g.connect(strip.input);
+          try { src.start(whenA, offsetSec, playSec); } catch (e) {}
         }
       }
     }
   }
-  return offline.startRendering();
+  var rendered = await offline.startRendering();
+  rendered.__noteCount = noteCount;
+  return rendered;
 }
-
-function bufferStats(buffer) {
-  var a = buffer.getChannelData(0);
-  var b = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : a;
-  var n = a.length;
-  var peak = 0;
-  var sum = 0;
-  for (var i = 0; i < n; i++) {
-    var m = (a[i] + b[i]) * 0.5;
-    var p = Math.abs(m);
-    if (p > peak) peak = p;
-    sum += m * m;
+function bandEnergy(buffer) {
+  var L = buffer.getChannelData(0);
+  var R = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : new Float32Array(L.length);
+  function stats(data) {
+    var acc = 0, peak = 0, high = 0, prev = 0, low = 0, y = 0;
+    var n = data.length || 1;
+    for (var i = 0; i < data.length; i++) {
+      var x = data[i];
+      var ax = x < 0 ? -x : x;
+      if (ax > peak) peak = ax;
+      acc += x * x;
+      var hp = x - prev;
+      prev = x;
+      high += hp * hp;
+      y += 0.015 * (x - y);
+      low += y * y;
+    }
+    return { rms: Math.sqrt(acc / n), peak: peak, high: Math.sqrt(high / n), low: Math.sqrt(low / n) };
   }
-  return { peak: peak, rms: Math.sqrt(sum / Math.max(1, n)), seconds: buffer.duration };
+  var ls = stats(L);
+  var rs = stats(R);
+  return {
+    rmsL: ls.rms, rmsR: rs.rms, peakL: ls.peak, peakR: rs.peak,
+    highL: ls.high, lowL: ls.low, seconds: buffer.duration
+  };
 }
-
-function energyAt(buffer, sec) {
-  var sr = buffer.sampleRate;
-  var data = buffer.getChannelData(0);
-  var i0 = Math.max(0, Math.floor((sec - 0.004) * sr));
-  var i1 = Math.min(data.length, Math.floor((sec + 0.07) * sr));
-  if (i1 <= i0) return 0;
-  var sum = 0;
-  for (var i = i0; i < i1; i++) sum += data[i] * data[i];
-  return Math.sqrt(sum / (i1 - i0));
-}
-
-function hitsLand(buffer, events, drumName, voice) {
-  var checked = 0;
-  var ok = 0;
-  var limit = Math.min(buffer.duration - 0.08, 8);
-  for (var i = 0; i < events.length; i++) {
-    var ev = events[i];
-    if (drumName && ev.drum !== drumName) continue;
-    if (voice && ev.voice !== voice) continue;
-    var sec = ev.beat * (60 / bpm);
-    if (sec > limit) continue;
-    checked += 1;
-    if (energyAt(buffer, sec) > 0.02) ok += 1;
-    if (checked >= 8) break;
+function eachAudibleEvent(fn) {
+  for (var ti = 0; ti < tracks.length; ti++) {
+    var track = tracks[ti];
+    if (!trackAudible(track)) continue;
+    for (var ci = 0; ci < track.clips.length; ci++) {
+      var clip = track.clips[ci];
+      if (!clip.events) continue;
+      var off = clip.offsetBeats || 0;
+      var dur = clip.durationBeats || 0;
+      for (var i = 0; i < clip.events.length; i++) {
+        var ev = clip.events[i];
+        if (ev.beat < off - 0.0001 || ev.beat >= off + dur - 0.0001) continue;
+        fn(track, clip, ev);
+      }
+    }
   }
-  return { checked: checked, ok: ok, pass: checked > 0 && ok === checked };
 }
-
+function voiceCount(role, voice) {
+  var n = 0;
+  eachAudibleEvent(function (track, clip, ev) {
+    if (role && track.role !== role) return;
+    if (track.role === 'drums') { if (!voice || ev.drum === voice) n += 1; }
+    else if (!voice || ev.voice === voice) n += (ev.midis ? ev.midis.length : 0);
+  });
+  return n;
+}
 function encodeWav(audioBuffer) {
   var numCh = audioBuffer.numberOfChannels;
   var sr = audioBuffer.sampleRate;
@@ -1404,9 +1861,7 @@ function encodeWav(audioBuffer) {
   var dataSize = len * block;
   var buf = new ArrayBuffer(44 + dataSize);
   var view = new DataView(buf);
-  function writeStr(off, s) {
-    for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
-  }
+  function writeStr(off, s) { for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); }
   writeStr(0, 'RIFF');
   view.setUint32(4, 36 + dataSize, true);
   writeStr(8, 'WAVE');
@@ -1432,17 +1887,19 @@ function encodeWav(audioBuffer) {
   }
   return buf;
 }
-
 async function onExport() {
   if (exporting) return;
   exporting = true;
   el.exportBtn.disabled = true;
-  setStatus('Rendering mix…', 'ok');
+  setStatus('Rendering the full arrangement…', 'ok');
   try {
     ensureAudio();
+    await ctx.resume();
     var rendered = await renderOffline();
-    var stats = bufferStats(rendered);
-    var blob = new Blob([encodeWav(rendered)], { type: 'audio/wav' });
+    var stats = bandEnergy(rendered);
+    var bytes = encodeWav(rendered);
+    lastExport = { bytes: bytes, duration: rendered.duration };
+    var blob = new Blob([bytes], { type: 'audio/wav' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -1451,11 +1908,9 @@ async function onExport() {
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    if (stats.peak < 0.0008) {
-      setStatus('Exported songtriad-mix.wav. The mix is silent — unmute a track that has clips, or generate a beat.', 'warn');
-    } else {
-      setStatus('Exported songtriad-mix.wav (' + rendered.duration.toFixed(1) + 's, one pass of the arrangement).', 'ok');
-    }
+    var peak = Math.max(stats.peakL, stats.peakR);
+    if (peak < 0.0008) setStatus('Exported songtriad-mix.wav. The mix is silent — unmute a track that has clips, or generate a beat.', 'warn');
+    else setStatus('Exported songtriad-mix.wav (' + rendered.duration.toFixed(2) + 's, full arrangement).', 'ok');
   } catch (e) {
     setStatus('Export failed: ' + (e && e.message ? e.message : 'unknown error') + '. Generate Beat still plays in the page.', 'warn');
   } finally {
@@ -1464,10 +1919,22 @@ async function onExport() {
   }
 }
 
+function rememberBuffer(buf) {
+  if (!buf) return null;
+  var id = bufferIds.get(buf);
+  if (!id) {
+    id = 'b' + bufferSeq;
+    bufferSeq += 1;
+    bufferIds.set(buf, id);
+    bufferPool.set(id, buf);
+  }
+  return id;
+}
 function makeTrack(opts) {
+  opts = opts || {};
   return {
     id: uid('t'),
-    name: opts.name,
+    name: opts.name || 'Audio',
     type: opts.type || 'audio',
     generated: !!opts.generated,
     role: opts.role || '',
@@ -1477,75 +1944,86 @@ function makeTrack(opts) {
     muted: false,
     solo: false,
     volume: opts.volume != null ? opts.volume : 0.85,
+    pan: opts.pan || 0,
+    eqLow: 0, eqMid: 0, eqHigh: 0,
+    compOn: false,
+    compThreshold: -24,
+    compRatio: 4,
+    reverbSend: 0,
+    delaySend: 0,
+    color: opts.color || '',
     clips: [],
-    stream: null,
-    worklet: null,
-    analyser: null,
-    sourceNode: null,
-    silent: null,
-    recorder: null,
-    recChunks: [],
-    captureMode: '',
-    chunks: [],
-    capturing: false,
-    recording: false,
-    recordStartBeat: 0
+    stream: null, worklet: null, analyser: null, sourceNode: null, silent: null, monitorGain: null,
+    recorder: null, recChunks: [], captureMode: '', chunks: [],
+    capturing: false, recording: false, recordStartBeat: 0
   };
 }
-
-function makePatternClip(track, events, durationBeats, label) {
+function makePatternClip(track, events, durationBeats, label, meta) {
+  meta = meta || {};
   return {
     id: uid('c'),
     startBeat: 0,
     durationBeats: durationBeats,
+    sourceBeats: durationBeats,
+    offsetBeats: 0,
+    offsetSec: 0,
+    durationSec: 0,
     kind: 'pattern',
     role: track.role,
-    events: events,
+    events: JSON.parse(JSON.stringify(events || [])),
     buffer: null,
     videoUrl: null,
-    label: label
+    label: label,
+    fadeIn: 0,
+    fadeOut: 0,
+    gain: 1,
+    sections: meta.sections || null,
+    scaleIntervals: meta.intervals || null,
+    rootPc: meta.rootPc,
+    scaleName: meta.scaleName || '',
+    swingMode: meta.swingMode || 'straight',
+    swingAmt: meta.swingAmt || 0
   };
 }
-
 function defaultTracks() {
   return [
-    makeTrack({ name: 'Video', type: 'video' }),
-    makeTrack({ name: 'Vocal', type: 'audio' }),
-    makeTrack({ name: 'Guitar', type: 'audio' }),
-    makeTrack({ name: 'Keys', type: 'audio' }),
-    makeTrack({ name: 'Bass Mic', type: 'audio' }),
-    makeTrack({ name: 'Percussion', type: 'audio' })
+    makeTrack({ name: 'Video', type: 'video', color: '#2a4d73' }),
+    makeTrack({ name: 'Vocal', type: 'audio', color: '#8a3d4b' }),
+    makeTrack({ name: 'Guitar', type: 'audio', color: '#2e6b45' }),
+    makeTrack({ name: 'Keys', type: 'audio', color: '#3d4a86' }),
+    makeTrack({ name: 'Bass Mic', type: 'audio', color: '#1b4c49' }),
+    makeTrack({ name: 'Percussion', type: 'audio', color: '#6d4e24' })
   ];
 }
-
 function getTrack(id) {
   for (var i = 0; i < tracks.length; i++) if (tracks[i].id === id) return tracks[i];
   return null;
 }
-
+function indexOfTrack(id) {
+  for (var i = 0; i < tracks.length; i++) if (tracks[i].id === id) return i;
+  return -1;
+}
 function findClip(id) {
-  for (var t = 0; t < tracks.length; t++) {
-    for (var c = 0; c < tracks[t].clips.length; c++) {
-      if (tracks[t].clips[c].id === id) return tracks[t].clips[c];
-    }
-  }
-  return null;
+  var loc = locateClip(id);
+  return loc ? loc.clip : null;
 }
-
 function trackOfClip(id) {
+  var loc = locateClip(id);
+  return loc ? loc.track : null;
+}
+function locateClip(id) {
+  if (!id) return null;
   for (var t = 0; t < tracks.length; t++) {
     for (var c = 0; c < tracks[t].clips.length; c++) {
-      if (tracks[t].clips[c].id === id) return tracks[t];
+      if (tracks[t].clips[c].id === id) return { track: tracks[t], clip: tracks[t].clips[c], index: c };
     }
   }
   return null;
 }
-
 function setStatus(text, kind) {
   el.status.textContent = text;
   el.status.className = kind || '';
 }
-
 function setBpm(value, fromUser) {
   var n = Math.round(Number(value));
   if (!isFinite(n)) n = bpm;
@@ -1554,48 +2032,70 @@ function setBpm(value, fromUser) {
   bpm = n;
   el.bpmNum.value = String(n);
   el.bpmRange.value = String(n);
-  if (changed && fromUser && playing) {
-    var pos = displayBeat();
-    silence();
-    ensureBus();
-    originAudioTime = ctx.currentTime + 0.05;
-    originBeat = pos;
-    positionBeat = pos;
-    scheduled = new Set();
+  if (changed && fromUser && playing) resyncPlayback();
+  if (masterChain && masterChain.delay && ctx) {
+    masterChain.delay.delayTime.setTargetAtTime(Math.min(1.2, (60 / bpm) * 0.75), ctx.currentTime, 0.02);
   }
-  if (changed) layoutClips();
+  if (changed) {
+    layoutClips();
+    updateDurationLabel();
+    syncEditor();
+  }
 }
-
 function setMaster(value) {
   masterVol = clamp(Number(value) || 0, 0, 1);
   el.masterOut.textContent = String(Math.round(masterVol * 100));
-  if (!(master && ctx)) return;
-  if (masterVol === 0) master.gain.setValueAtTime(0, ctx.currentTime);
-  else master.gain.setTargetAtTime(masterVol, ctx.currentTime, 0.02);
+  if (document.activeElement !== el.masterVol) el.masterVol.value = String(masterVol);
+  var mf = document.getElementById('masterFader');
+  if (mf && document.activeElement !== mf) mf.value = String(masterVol);
+  if (masterChain && ctx) {
+    if (masterVol === 0) masterChain.fader.gain.setValueAtTime(0, ctx.currentTime);
+    else masterChain.fader.gain.setTargetAtTime(masterVol, ctx.currentTime, 0.02);
+  }
 }
-
+function updateDurationLabel() {
+  if (!el.genDur) return;
+  var empty = !lastBeat && tracks.every(function (t) { return !t.clips.length; });
+  if (empty) { el.genDur.textContent = '–:––'; el.genDur.title = ''; return; }
+  var sec = arrangementBeats() * (60 / bpm);
+  el.genDur.textContent = formatClock(sec);
+  el.genDur.title = sec.toFixed(2) + ' seconds';
+}
 function updateArrLabel() {
-  var bars = arrangementBeats() / 4;
-  el.arrLabel.textContent = 'Arrangement ' + bars + ' bars · loop ' + (loopOn ? 'on' : 'off');
+  var bars = Math.round(arrangementBeats() / 4);
+  var loopTxt = loopOn ? (formatPos(loopStartBeat) + '–' + formatPos(loopEndBeat)) : 'off';
+  el.arrLabel.textContent = 'Arrangement ' + bars + ' bars · ' + formatClock(arrangementBeats() * (60 / bpm)) + ' · loop ' + loopTxt;
   el.loopBtn.textContent = loopOn ? 'Loop On' : 'Loop Off';
   el.loopBtn.setAttribute('aria-pressed', loopOn ? 'true' : 'false');
   el.loopBtn.classList.toggle('on', loopOn);
+  updateDurationLabel();
 }
-
 function syncTimelineVars() {
   document.documentElement.style.setProperty('--tl-beats', String(timelineBeats()));
   document.documentElement.style.setProperty('--arr-beats', String(arrangementBeats()));
   document.documentElement.style.setProperty('--ppb', PPB + 'px');
   updateArrLabel();
 }
-
 function paintTransport() {
   el.playBtn.classList.toggle('on', playing);
-  el.recBtn.classList.toggle('on', isRecording());
+  el.recBtn.classList.toggle('on', isRecording() || countingIn);
   el.playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
   el.recBtn.setAttribute('aria-pressed', isRecording() ? 'true' : 'false');
 }
-
+function paintHistory() {
+  el.undoBtn.disabled = !undoStack.length;
+  el.redoBtn.disabled = !redoStack.length;
+}
+function beatMeta(b) {
+  if (!b) return null;
+  return {
+    bpm: b.bpm, bars: b.bars, seconds: b.seconds, rootPc: b.rootPc,
+    scaleId: b.scaleId, scaleName: b.scaleName, intervals: b.intervals,
+    style: b.style, swingMode: b.swingMode, swingAmt: b.swingAmt,
+    harmonyMode: b.harmonyMode, backbeat: b.backbeat, perc: b.perc,
+    fillVoice: b.fillVoice, seed: b.seed, sections: b.sections, signature: b.signature
+  };
+}
 function applyBeat(beat) {
   lastBeat = beat;
   bpm = beat.bpm;
@@ -1603,69 +2103,533 @@ function applyBeat(beat) {
   el.bpmRange.value = String(bpm);
   loopBars = beat.bars;
   var kept = [];
-  for (var i = 0; i < tracks.length; i++) if (!tracks[i].generated) kept.push(tracks[i]);
-  var drums = makeTrack({ name: 'Beat Drums', type: 'audio', generated: true, role: 'drums', volume: 0.92 });
-  drums.clips.push(makePatternClip(drums, beat.drumEvents, beat.bars * 4, 'Drums'));
-  var bass = makeTrack({ name: 'Beat Bass', type: 'audio', generated: true, role: 'bass', volume: 0.86 });
-  bass.clips.push(makePatternClip(bass, beat.bassEvents, beat.bars * 4, 'Bass'));
+  for (var i = 0; i < tracks.length; i++) {
+    if (!tracks[i].generated) kept.push(tracks[i]);
+    else { closeInput(tracks[i]); destroyStrip(tracks[i].id); }
+  }
+  var meta = {
+    sections: beat.sections, intervals: beat.intervals, rootPc: beat.rootPc,
+    scaleName: beat.scaleName, swingMode: beat.swingMode, swingAmt: beat.swingAmt
+  };
+  var drums = makeTrack({ name: 'Beat Drums', type: 'audio', generated: true, role: 'drums', volume: 0.9, color: '#c4842a' });
+  drums.clips.push(makePatternClip(drums, beat.drumEvents, beat.bars * 4, 'Drums', meta));
+  var bass = makeTrack({ name: 'Beat Bass', type: 'audio', generated: true, role: 'bass', volume: 0.84, color: '#1f8a84' });
+  bass.clips.push(makePatternClip(bass, beat.bassEvents, beat.bars * 4, 'Bass', meta));
   var hName = beat.harmonyMode === 'arp' ? 'Beat Melody' : 'Beat Chords';
-  var harm = makeTrack({ name: hName, type: 'audio', generated: true, role: 'harmony', volume: 0.8 });
-  harm.clips.push(makePatternClip(harm, beat.harmonyEvents, beat.bars * 4, beat.harmonyMode === 'arp' ? 'Melody' : 'Chords'));
+  var harm = makeTrack({ name: hName, type: 'audio', generated: true, role: 'harmony', volume: 0.78, color: '#7a62b8' });
+  harm.clips.push(makePatternClip(harm, beat.harmonyEvents, beat.bars * 4, beat.harmonyMode === 'arp' ? 'Melody' : 'Chords', meta));
   tracks = [drums, bass, harm].concat(kept);
   positionBeat = 0;
   selectedClipId = null;
+  loopOn = true;
+  loopStartBeat = 0;
+  loopEndBeat = beat.bars * 4;
   renderBoard();
   syncTimelineVars();
   updatePlayhead();
+  if (viewMode === 'mixer') renderMixer();
   var feel = beat.swingMode === 'straight' ? 'straight' : beat.swingMode + ' swing';
   setStatus(
     'Beat ready — ' + beat.bpm + ' BPM · ' + NOTE_NAMES[beat.rootPc] + ' ' + beat.scaleName +
-    ' · ' + beat.bars + ' bars · ' + beat.style + ' · ' + beat.backbeat + ' + ' + beat.perc +
-    ' · ' + (beat.harmonyMode === 'arp' ? 'arp' : 'chord stabs') + ' · ' + feel,
+    ' · ' + beat.bars + ' bars · ' + formatClock(beat.seconds) + ' · ' + beat.style + ' · ' +
+    beat.backbeat + ' + ' + beat.perc + ' · ' + (beat.harmonyMode === 'arp' ? 'arp' : 'chords') +
+    ' · ' + feel + ' · ' + beat.sections.map(function (s) { return s.label; }).join(' / '),
     'ok'
   );
+  queueAutosave();
 }
-
 async function onGenerate() {
   if (playing || isRecording()) await transportStop(true);
+  pushHistory();
   applyBeat(createBeat(randomSeed()));
 }
 
+function cloneClipData(clip) {
+  var copy = {
+    id: uid('c'),
+    startBeat: clip.startBeat,
+    durationBeats: clip.durationBeats,
+    sourceBeats: clip.sourceBeats || clip.durationBeats,
+    offsetBeats: clip.offsetBeats || 0,
+    offsetSec: clip.offsetSec || 0,
+    durationSec: clip.durationSec,
+    kind: clip.kind,
+    role: clip.role || '',
+    events: clip.events ? JSON.parse(JSON.stringify(clip.events)) : null,
+    buffer: clip.buffer || null,
+    videoUrl: clip.videoUrl || null,
+    label: clip.label || '',
+    fadeIn: clip.fadeIn || 0,
+    fadeOut: clip.fadeOut || 0,
+    gain: clip.gain == null ? 1 : clip.gain,
+    sections: clip.sections || null,
+    scaleIntervals: clip.scaleIntervals || null,
+    rootPc: clip.rootPc,
+    scaleName: clip.scaleName || '',
+    swingMode: clip.swingMode || '',
+    swingAmt: clip.swingAmt || 0
+  };
+  if (copy.buffer) rememberBuffer(copy.buffer);
+  return copy;
+}
+function growArrangement(prevArr) {
+  var arr = arrangementBeats();
+  if (Math.abs(loopEndBeat - prevArr) < 0.6) loopEndBeat = arr;
+  if (loopStartBeat < 0) loopStartBeat = 0;
+  if (loopEndBeat <= loopStartBeat + 1) loopEndBeat = loopStartBeat + 4;
+}
+function afterStructuralEdit(msg) {
+  if (playing && ctx) resyncPlayback();
+  renderBoard();
+  syncTimelineVars();
+  if (viewMode === 'mixer') renderMixer();
+  if (msg) setStatus(msg, 'ok');
+  queueAutosave();
+}
+function releaseClip(clip) {
+  if (!clip || !clip.videoUrl) return;
+  var used = false;
+  tracks.forEach(function (t) {
+    t.clips.forEach(function (c) { if (c !== clip && c.videoUrl === clip.videoUrl) used = true; });
+  });
+  if (!used) try { URL.revokeObjectURL(clip.videoUrl); } catch (e) {}
+}
+function deleteSelected() {
+  var loc = locateClip(selectedClipId);
+  if (!loc) { setStatus('Select a clip, then press Delete Clip.', 'warn'); return; }
+  pushHistory();
+  releaseClip(loc.clip);
+  loc.track.clips.splice(loc.index, 1);
+  selectedClipId = null;
+  afterStructuralEdit('Clip deleted.');
+}
+function splitSelected() {
+  var loc = locateClip(selectedClipId);
+  if (!loc) { setStatus('Select a clip, then split at the playhead.', 'warn'); return; }
+  var clip = loc.clip;
+  var pos = playing ? displayBeat() : positionBeat;
+  var start = clip.startBeat;
+  var dur = clipDurationBeats(clip);
+  if (pos <= start + 0.04 || pos >= start + dur - 0.04) {
+    setStatus('Move the playhead inside the selected clip to split it.', 'warn');
+    return;
+  }
+  pushHistory();
+  var prev = arrangementBeats();
+  var local = pos - start;
+  if (clip.kind === 'pattern') {
+    var right = cloneClipData(clip);
+    clip.durationBeats = local;
+    clip.fadeOut = 0;
+    right.startBeat = pos;
+    right.offsetBeats = (clip.offsetBeats || 0) + local;
+    right.durationBeats = dur - local;
+    right.fadeIn = 0;
+    right.label = (clip.label || 'Clip') + ' b';
+    loc.track.clips.splice(loc.index + 1, 0, right);
+    selectedClipId = right.id;
+  } else {
+    var sec = local * (60 / bpm);
+    var totalSec = clipDurationSec(clip);
+    var rightA = cloneClipData(clip);
+    clip.durationSec = sec;
+    clip.fadeOut = 0;
+    rightA.startBeat = pos;
+    rightA.offsetSec = (clip.offsetSec || 0) + sec;
+    rightA.durationSec = Math.max(0.03, totalSec - sec);
+    rightA.fadeIn = 0;
+    rightA.label = (clip.label || 'Clip') + ' b';
+    loc.track.clips.splice(loc.index + 1, 0, rightA);
+    selectedClipId = rightA.id;
+  }
+  growArrangement(prev);
+  afterStructuralEdit('Split the clip at ' + formatPos(pos) + '.');
+}
+function duplicateSelected() {
+  var loc = locateClip(selectedClipId);
+  if (!loc) { setStatus('Select a clip to duplicate.', 'warn'); return; }
+  pushHistory();
+  var prev = arrangementBeats();
+  var copy = cloneClipData(loc.clip);
+  copy.startBeat = loc.clip.startBeat + clipDurationBeats(loc.clip);
+  copy.label = (loc.clip.label || 'Clip') + ' copy';
+  loc.track.clips.splice(loc.index + 1, 0, copy);
+  selectedClipId = copy.id;
+  var endBars = Math.ceil((copy.startBeat + clipDurationBeats(copy)) / 4);
+  if (endBars > loopBars) loopBars = endBars;
+  growArrangement(prev);
+  afterStructuralEdit('Duplicated the clip.');
+}
+function copySelected() {
+  var loc = locateClip(selectedClipId);
+  if (!loc) { setStatus('Select a clip to copy.', 'warn'); return; }
+  clipboard = { trackId: loc.track.id, clip: cloneClipData(loc.clip) };
+  paintSelection();
+  setStatus('Copied the clip. Paste places it at the playhead.', 'ok');
+}
+function pasteClip() {
+  if (!clipboard) { setStatus('Copy a clip before pasting.', 'warn'); return; }
+  var track = getTrack(clipboard.trackId) || trackOfClip(selectedClipId) || tracks[tracks.length - 1];
+  if (!track) return;
+  pushHistory();
+  var prev = arrangementBeats();
+  var copy = cloneClipData(clipboard.clip);
+  copy.id = uid('c');
+  var pos = playing ? displayBeat() : positionBeat;
+  copy.startBeat = Math.max(0, quantizeBeat(pos));
+  track.clips.push(copy);
+  selectedClipId = copy.id;
+  var endBars = Math.ceil((copy.startBeat + clipDurationBeats(copy)) / 4);
+  if (endBars > loopBars) loopBars = endBars;
+  growArrangement(prev);
+  afterStructuralEdit('Pasted the clip at ' + formatPos(copy.startBeat) + '.');
+}
+function applyTrim(clip, edge, beat) {
+  var q = quantizeBeat(beat);
+  if (clip.kind === 'pattern') {
+    var off = clip.offsetBeats || 0;
+    var dur = clip.durationBeats;
+    var source = clip.sourceBeats || (off + dur);
+    if (edge === 'start') {
+      var ns = clamp(q, clip.startBeat - off, clip.startBeat + dur - 0.25);
+      var delta = ns - clip.startBeat;
+      clip.startBeat = ns;
+      clip.offsetBeats = Math.max(0, off + delta);
+      clip.durationBeats = Math.max(0.25, dur - delta);
+    } else {
+      var ne = clamp(q, clip.startBeat + 0.25, clip.startBeat - off + source);
+      clip.durationBeats = Math.max(0.25, ne - clip.startBeat);
+    }
+    if (clip.offsetBeats + clip.durationBeats > source + 0.001) {
+      clip.durationBeats = Math.max(0.25, source - clip.offsetBeats);
+    }
+  } else {
+    var offS = clip.offsetSec || 0;
+    var durS = clipDurationSec(clip);
+    var bufDur = clip.buffer ? clip.buffer.duration : (offS + durS);
+    var bps = bpm / 60;
+    if (edge === 'start') {
+      var minB = clip.startBeat - offS * bps;
+      var maxB = clip.startBeat + durS * bps - 0.25;
+      var nsB = clamp(q, minB, maxB);
+      var dSec = (nsB - clip.startBeat) * (60 / bpm);
+      clip.startBeat = nsB;
+      clip.offsetSec = Math.max(0, offS + dSec);
+      clip.durationSec = Math.max(0.03, durS - dSec);
+    } else {
+      var maxEnd = clip.startBeat + Math.max(0.25, (bufDur - offS) * bps);
+      var endB = clamp(q, clip.startBeat + 0.25, maxEnd);
+      clip.durationSec = Math.max(0.03, (endB - clip.startBeat) * (60 / bpm));
+    }
+  }
+}
 function addTrack() {
+  pushHistory();
   var n = 1;
   for (var i = 0; i < tracks.length; i++) if (!tracks[i].generated) n += 1;
   tracks.push(makeTrack({ name: 'Audio ' + n, type: 'audio' }));
   renderBoard();
+  if (viewMode === 'mixer') renderMixer();
   setStatus('Added an audio track. Choose a microphone, arm it, then Record.', 'ok');
+  queueAutosave();
+}
+function moveTrack(from, to) {
+  if (from === to || from < 0 || to < 0) return;
+  var item = tracks.splice(from, 1)[0];
+  tracks.splice(to, 0, item);
 }
 
-function deleteSelected() {
-  if (!selectedClipId) {
-    setStatus('Select a clip, then press Delete Clip.', 'warn');
-    return;
+function bytesToB64(bytes) {
+  var CHUNK = 0x8000;
+  var parts = [];
+  for (var i = 0; i < bytes.length; i += CHUNK) {
+    var slice = bytes.subarray(i, Math.min(bytes.length, i + CHUNK));
+    var s = '';
+    for (var j = 0; j < slice.length; j++) s += String.fromCharCode(slice[j]);
+    parts.push(s);
   }
-  for (var t = 0; t < tracks.length; t++) {
-    var clips = tracks[t].clips;
-    for (var c = 0; c < clips.length; c++) {
-      if (clips[c].id === selectedClipId) {
-        if (clips[c].videoUrl) URL.revokeObjectURL(clips[c].videoUrl);
-        clips.splice(c, 1);
-        selectedClipId = null;
-        if (playing) {
-          var pos = displayBeat();
-          silence();
-          ensureBus();
-          originAudioTime = ctx.currentTime + 0.05;
-          originBeat = pos;
-          scheduled = new Set();
-        }
-        renderBoard();
-        syncTimelineVars();
-        setStatus('Clip deleted.', 'ok');
-        return;
-      }
+  return btoa(parts.join(''));
+}
+function b64ToBytes(b64) {
+  var bin = atob(b64);
+  var out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function encodePCM(buffer) {
+  var chans = buffer.numberOfChannels;
+  var len = buffer.length;
+  var bytes = new Uint8Array(len * chans * 2);
+  var view = new DataView(bytes.buffer);
+  var channels = [];
+  for (var c = 0; c < chans; c++) channels.push(buffer.getChannelData(c));
+  var o = 0;
+  for (var i = 0; i < len; i++) {
+    for (c = 0; c < chans; c++) {
+      var s = Math.max(-1, Math.min(1, channels[c][i]));
+      view.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      o += 2;
     }
   }
+  return { rate: buffer.sampleRate, channels: chans, b64: bytesToB64(bytes) };
+}
+function pcmToBuffer(pcm) {
+  ensureAudio();
+  var bytes = b64ToBytes(pcm.b64);
+  var chans = pcm.channels || 1;
+  var len = Math.floor(bytes.length / 2 / chans);
+  var rate = pcm.rate || ctx.sampleRate;
+  var buffer;
+  try { buffer = ctx.createBuffer(chans, Math.max(1, len), rate); }
+  catch (e) { buffer = ctx.createBuffer(chans, Math.max(1, len), ctx.sampleRate); }
+  var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  for (var c = 0; c < chans; c++) {
+    var data = buffer.getChannelData(c);
+    for (var i = 0; i < len; i++) data[i] = view.getInt16((i * chans + c) * 2, true) / 0x8000;
+  }
+  return buffer;
+}
+function serializeClip(c, includeAudio) {
+  var o = {
+    id: c.id, startBeat: c.startBeat, durationBeats: c.durationBeats, sourceBeats: c.sourceBeats,
+    offsetBeats: c.offsetBeats || 0, offsetSec: c.offsetSec || 0, durationSec: c.durationSec || 0,
+    kind: c.kind, role: c.role || '', label: c.label || '',
+    fadeIn: c.fadeIn || 0, fadeOut: c.fadeOut || 0, gain: c.gain == null ? 1 : c.gain,
+    events: c.events || null, sections: c.sections || null, scaleIntervals: c.scaleIntervals || null,
+    rootPc: c.rootPc, scaleName: c.scaleName || '', swingMode: c.swingMode || '', swingAmt: c.swingAmt || 0,
+    videoUrl: c.videoUrl || null,
+    bufferId: c.buffer ? rememberBuffer(c.buffer) : null
+  };
+  if (includeAudio && c.buffer) {
+    if (c.buffer.duration <= 45) {
+      try { o.audio = encodePCM(c.buffer); } catch (e) { o.audioOmitted = true; }
+    } else o.audioOmitted = true;
+  }
+  return o;
+}
+function serializeTrack(t, includeAudio) {
+  return {
+    name: t.name, type: t.type, generated: !!t.generated, role: t.role || '',
+    volume: t.volume, pan: t.pan || 0, muted: !!t.muted, solo: !!t.solo,
+    eqLow: t.eqLow || 0, eqMid: t.eqMid || 0, eqHigh: t.eqHigh || 0,
+    compOn: !!t.compOn, compThreshold: t.compThreshold == null ? -24 : t.compThreshold,
+    compRatio: t.compRatio == null ? 4 : t.compRatio,
+    reverbSend: t.reverbSend || 0, delaySend: t.delaySend || 0, color: t.color || '',
+    audioDeviceId: t.audioDeviceId || '', videoDeviceId: t.videoDeviceId || '',
+    clips: t.clips.map(function (c) { return serializeClip(c, includeAudio); })
+  };
+}
+function sessionData(includeAudio) {
+  return {
+    v: 3, bpm: bpm, masterVol: masterVol, loopOn: loopOn, loopBars: loopBars,
+    loopStartBeat: loopStartBeat, loopEndBeat: loopEndBeat, snapToBar: snapToBar,
+    metronomeOn: !!metronomeOn, countInOn: !!countInOn, monitorOn: !!monitorOn,
+    positionBeat: positionBeat, ppb: PPB, viewMode: viewMode,
+    lastBeat: beatMeta(lastBeat),
+    tracks: tracks.map(function (t) { return serializeTrack(t, includeAudio); })
+  };
+}
+function pushHistory() {
+  if (historyLock) return;
+  undoStack.push(JSON.parse(JSON.stringify(sessionData(false))));
+  if (undoStack.length > 40) undoStack.shift();
+  redoStack = [];
+  paintHistory();
+  queueAutosave();
+}
+function queueAutosave() {
+  if (historyLock) return;
+  if (autosaveTimer) clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(function () {
+    autosaveTimer = 0;
+    try {
+      var text = JSON.stringify(sessionData(false));
+      localStorage.setItem(AUTOSAVE_KEY, text);
+    } catch (e) {}
+  }, 350);
+}
+function inflateClip(data) {
+  var clip = {
+    id: data.id || uid('c'),
+    startBeat: data.startBeat || 0,
+    durationBeats: data.durationBeats,
+    sourceBeats: data.sourceBeats || data.durationBeats,
+    offsetBeats: data.offsetBeats || 0,
+    offsetSec: data.offsetSec || 0,
+    durationSec: data.durationSec || 0,
+    kind: data.kind || 'audio',
+    role: data.role || '',
+    events: data.events || null,
+    buffer: null,
+    videoUrl: data.videoUrl || null,
+    label: data.label || '',
+    fadeIn: data.fadeIn || 0,
+    fadeOut: data.fadeOut || 0,
+    gain: data.gain == null ? 1 : data.gain,
+    sections: data.sections || null,
+    scaleIntervals: data.scaleIntervals || null,
+    rootPc: data.rootPc,
+    scaleName: data.scaleName || '',
+    swingMode: data.swingMode || '',
+    swingAmt: data.swingAmt || 0
+  };
+  if (data.bufferId && bufferPool.has(data.bufferId)) clip.buffer = bufferPool.get(data.bufferId);
+  else if (data.audio && data.audio.b64) {
+    try { clip.buffer = pcmToBuffer(data.audio); rememberBuffer(clip.buffer); } catch (e) { clip.buffer = null; }
+  }
+  return clip;
+}
+function inflateTrack(data) {
+  var track = makeTrack({
+    name: data.name || 'Audio', type: data.type || 'audio', generated: !!data.generated,
+    role: data.role || '', volume: data.volume, color: data.color || ''
+  });
+  track.pan = data.pan || 0;
+  track.muted = !!data.muted;
+  track.solo = !!data.solo;
+  track.eqLow = data.eqLow || 0;
+  track.eqMid = data.eqMid || 0;
+  track.eqHigh = data.eqHigh || 0;
+  track.compOn = !!data.compOn;
+  track.compThreshold = data.compThreshold == null ? -24 : data.compThreshold;
+  track.compRatio = data.compRatio == null ? 4 : data.compRatio;
+  track.reverbSend = data.reverbSend || 0;
+  track.delaySend = data.delaySend || 0;
+  track.audioDeviceId = data.audioDeviceId || '';
+  track.videoDeviceId = data.videoDeviceId || '';
+  track.clips = (data.clips || []).map(inflateClip);
+  return track;
+}
+function bumpIds() {
+  var max = 1;
+  function scan(s) {
+    var n = parseInt(String(s).replace(/\D/g, ''), 10);
+    if (n > max) max = n;
+  }
+  tracks.forEach(function (t) { scan(t.id); t.clips.forEach(function (c) { scan(c.id); }); });
+  idN = max + 1;
+}
+function applySessionObject(obj) {
+  for (var i = 0; i < tracks.length; i++) {
+    closeInput(tracks[i]);
+    destroyStrip(tracks[i].id);
+  }
+  silence();
+  bpm = clamp(Math.round(obj.bpm || 96), 60, 180);
+  masterVol = clamp(obj.masterVol == null ? 0.8 : obj.masterVol, 0, 1);
+  loopOn = obj.loopOn !== false;
+  loopBars = Math.max(1, obj.loopBars || 8);
+  loopStartBeat = obj.loopStartBeat || 0;
+  loopEndBeat = obj.loopEndBeat || loopBars * 4;
+  snapToBar = !!obj.snapToBar;
+  metronomeOn = !!obj.metronomeOn;
+  countInOn = !!obj.countInOn;
+  monitorOn = !!obj.monitorOn;
+  positionBeat = obj.positionBeat || 0;
+  if (obj.ppb) PPB = clamp(Number(obj.ppb) || 12, 4, 40);
+  viewMode = obj.viewMode === 'mixer' ? 'mixer' : 'board';
+  lastBeat = obj.lastBeat || null;
+  selectedClipId = null;
+  tracks = (obj.tracks || []).map(inflateTrack);
+  bumpIds();
+  if (!(loopEndBeat > loopStartBeat + 0.5)) loopEndBeat = loopStartBeat + 4;
+  syncTransportControls();
+  renderBoard();
+  setView(viewMode);
+  updatePlayhead();
+}
+async function restoreSession(obj) {
+  if (!obj || obj.v !== 3 || !obj.tracks) throw new Error('That file is not a SongTriad session.');
+  if (playing || isRecording()) await transportStop(true);
+  countToken += 1;
+  historyLock = true;
+  try { applySessionObject(obj); }
+  finally { historyLock = false; }
+}
+async function undo() {
+  if (historyLock || !undoStack.length) { setStatus('Nothing to undo.', 'warn'); return; }
+  if (isRecording() || countingIn) { setStatus('Stop recording before undo.', 'warn'); return; }
+  var cur = JSON.parse(JSON.stringify(sessionData(false)));
+  var prev = undoStack.pop();
+  redoStack.push(cur);
+  await restoreSession(prev);
+  paintHistory();
+  setStatus('Undid the last edit.', 'ok');
+  queueAutosave();
+}
+async function redo() {
+  if (historyLock || !redoStack.length) { setStatus('Nothing to redo.', 'warn'); return; }
+  if (isRecording() || countingIn) { setStatus('Stop recording before redo.', 'warn'); return; }
+  var cur = JSON.parse(JSON.stringify(sessionData(false)));
+  var next = redoStack.pop();
+  undoStack.push(cur);
+  await restoreSession(next);
+  paintHistory();
+  setStatus('Redid the edit.', 'ok');
+  queueAutosave();
+}
+function onSave() {
+  try {
+    var text = JSON.stringify(sessionData(true));
+    lastSessionText = text;
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'songtriad-session.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    setStatus('Saved songtriad-session.json.', 'ok');
+  } catch (e) {
+    setStatus('Could not save the session.', 'warn');
+  }
+}
+async function onLoadFile(file) {
+  var text = await file.text();
+  var obj = JSON.parse(text);
+  pushHistory();
+  try {
+    await restoreSession(obj);
+    setStatus('Loaded ' + (file.name || 'session') + '.', 'ok');
+    queueAutosave();
+  } catch (e) {
+    if (undoStack.length) {
+      var prev = undoStack.pop();
+      try { await restoreSession(prev); } catch (e2) {}
+    }
+    paintHistory();
+    setStatus(e && e.message ? e.message : 'Could not load that session.', 'warn');
+  }
+}
+async function importAudioFile(file) {
+  ensureAudio();
+  try { await ctx.resume(); } catch (e) {}
+  var raw = await file.arrayBuffer();
+  var copy = raw.slice(0);
+  var buffer = await ctx.decodeAudioData(copy);
+  pushHistory();
+  var name = file.name ? String(file.name).replace(/\.[^.]+$/, '') : 'Import';
+  var track = makeTrack({ name: name, type: 'audio', volume: 0.9 });
+  var clip = {
+    id: uid('c'), startBeat: 0, kind: 'audio', role: '', events: null, buffer: buffer,
+    offsetSec: 0, durationSec: buffer.duration, videoUrl: null, label: name,
+    fadeIn: 0, fadeOut: 0, gain: 1
+  };
+  rememberBuffer(buffer);
+  track.clips.push(clip);
+  tracks.push(track);
+  selectedClipId = clip.id;
+  var barsNeeded = Math.ceil(clipDurationBeats(clip) / 4);
+  if (barsNeeded > loopBars) loopBars = barsNeeded;
+  var prevEnd = loopEndBeat;
+  growArrangement(prevEnd);
+  renderBoard();
+  syncTimelineVars();
+  if (viewMode === 'mixer') renderMixer();
+  setStatus('Imported ' + name + ' (' + buffer.duration.toFixed(2) + 's) on a new track.', 'ok');
+  queueAutosave();
 }
 
 function deviceOptions(list, selected, noun) {
@@ -1678,27 +2642,35 @@ function deviceOptions(list, selected, noun) {
   }
   return html;
 }
-
 function renderBoard() {
   var scrollLeft = el.board.scrollLeft;
   var scrollTop = el.board.scrollTop;
   syncTimelineVars();
   var bars = timelineBeats() / 4;
+  var step = PPB >= 10 ? 1 : 2;
   var ruler = '';
-  for (var b = 0; b < bars; b++) ruler += '<span style="left:' + (b * 4 * PPB) + 'px">' + (b + 1) + '</span>';
+  if (lastBeat && lastBeat.sections) {
+    for (var s = 0; s < lastBeat.sections.length; s++) {
+      var sec = lastBeat.sections[s];
+      ruler += '<i class="secband" style="left:' + (sec.startBeat * PPB) + 'px;width:' + ((sec.endBeat - sec.startBeat) * PPB) + 'px;background:' + (sec.color || '#333') + '">' + esc(sec.label) + '</i>';
+    }
+  }
+  for (var b = 0; b < bars; b += step) ruler += '<span style="left:' + (b * 4 * PPB) + 'px">' + (b + 1) + '</span>';
   el.ruler.innerHTML = ruler;
   var html = '';
   for (var ti = 0; ti < tracks.length; ti++) {
     var track = tracks[ti];
     var silent = trackAudible(track) ? '' : ' silent';
     var badge = track.type === 'video' ? 'VIDEO' : track.generated ? 'AI' : 'AUDIO';
+    var color = defaultColor(track);
     html += '<div class="track' + silent + '" data-id="' + track.id + '" data-type="' + track.type + '" data-generated="' + (track.generated ? '1' : '0') + '">';
     html += '<div class="tctrl">';
-    html += '<div class="trow"><span class="badge">' + badge + '</span>';
-    html += '<input class="tname" aria-label="Track name" spellcheck="false" autocomplete="off" value="' + esc(track.name) + '"></div>';
-    if (track.generated) {
-      html += '<div class="trow"><select class="tin" disabled><option>Generated</option></select></div>';
-    } else if (track.type === 'video') {
+    html += '<div class="trow"><span class="tgrab" title="Drag to reorder" aria-label="Reorder track">⋮⋮</span>';
+    html += '<span class="badge">' + badge + '</span>';
+    html += '<input class="tname" aria-label="Track name" spellcheck="false" autocomplete="off" value="' + esc(track.name) + '">';
+    html += '<input class="tcolor" type="color" value="' + esc(color) + '" aria-label="Track color"></div>';
+    if (track.generated) html += '<div class="trow"><select class="tin" disabled><option>Generated</option></select></div>';
+    else if (track.type === 'video') {
       html += '<div class="trow"><select class="tin tin-video" aria-label="Camera">' + deviceOptions(videoInputs, track.videoDeviceId, 'camera') + '</select></div>';
       html += '<div class="trow"><select class="tin tin-audio" aria-label="Microphone">' + deviceOptions(audioInputs, track.audioDeviceId, 'microphone') + '</select></div>';
     } else {
@@ -1709,21 +2681,25 @@ function renderBoard() {
     html += '<button type="button" class="mute' + (track.muted ? ' on' : '') + '" aria-label="Mute">M</button>';
     html += '<button type="button" class="solo' + (track.solo ? ' on' : '') + '" aria-label="Solo">S</button>';
     html += '<input class="tvol" type="range" min="0" max="1" step="0.01" value="' + track.volume + '" aria-label="Track volume">';
-    html += '<div class="meter" aria-hidden="true"><span></span></div>';
+    html += '<input class="tpan" type="range" min="-1" max="1" step="0.01" value="' + (track.pan || 0) + '" aria-label="Pan">';
+    html += '<div class="meter" aria-hidden="true"><span data-meter="' + track.id + '"></span></div>';
     html += '</div></div>';
     html += '<div class="lane" data-id="' + track.id + '">';
     for (var ci = 0; ci < track.clips.length; ci++) {
       var clip = track.clips[ci];
-      var dur = clipDurationBeats(clip);
+      var durB = clipDurationBeats(clip);
       var left = clip.startBeat * PPB;
-      var width = Math.max(10, dur * PPB);
+      var width = Math.max(12, durB * PPB);
       var sel = clip.id === selectedClipId ? ' selected' : '';
-      html += '<div class="clip' + sel + '" data-id="' + clip.id + '" data-role="' + esc(clip.role || '') + '" data-kind="' + clip.kind + '" style="left:' + left + 'px;width:' + width + 'px">';
+      var fadeInPx = Math.max(8, (clip.fadeIn || 0) * (bpm / 60) * PPB);
+      var fadeOutPx = Math.max(8, (clip.fadeOut || 0) * (bpm / 60) * PPB);
+      html += '<div class="clip' + sel + '" data-id="' + clip.id + '" data-role="' + esc(clip.role || '') + '" data-kind="' + clip.kind + '" style="left:' + left + 'px;width:' + width + 'px;background:' + color + '">';
+      html += '<i class="trim trim-l" title="Trim start"></i><i class="trim trim-r" title="Trim end"></i>';
+      html += '<i class="fade-h fade-l" title="Fade in" style="left:' + fadeInPx + 'px"></i>';
+      html += '<i class="fade-h fade-r" title="Fade out" style="right:' + fadeOutPx + 'px"></i>';
       if (clip.kind === 'video' && clip.videoUrl) {
-        html += '<video class="clip-video" playsinline ' + (clip.buffer ? 'muted ' : '') + 'data-start="' + clip.startBeat + '" data-dur="' + dur + '" src="' + esc(clip.videoUrl) + '"></video>';
-      } else {
-        html += '<canvas class="clip-canvas"></canvas>';
-      }
+        html += '<video class="clip-video" playsinline ' + (clip.buffer ? 'muted ' : '') + 'data-start="' + clip.startBeat + '" data-dur="' + durB + '" src="' + esc(clip.videoUrl) + '"></video>';
+      } else html += '<canvas class="clip-canvas"></canvas>';
       html += '<span class="clip-label">' + esc(clip.label || track.name) + '</span></div>';
     }
     if (track.capturing) {
@@ -1736,8 +2712,7 @@ function renderBoard() {
   el.board.scrollTop = scrollTop;
   paintSelection();
   requestAnimationFrame(function () {
-    var canvases = el.trackList.querySelectorAll('canvas.clip-canvas');
-    canvases.forEach(function (canvas) {
+    el.trackList.querySelectorAll('canvas.clip-canvas').forEach(function (canvas) {
       var clipEl = canvas.closest('.clip');
       var clip = findClip(clipEl.dataset.id);
       if (clip) drawClip(canvas, clip);
@@ -1746,38 +2721,51 @@ function renderBoard() {
   attachPreview();
   placePlayhead();
 }
-
 function drawClip(canvas, clip) {
-  var cssW = Math.max(8, canvas.clientWidth);
-  var cssH = Math.max(8, canvas.clientHeight);
+  var cssW = Math.max(8, canvas.clientWidth || 8);
+  var cssH = Math.max(8, canvas.clientHeight || 8);
+  var drawW = Math.min(1400, cssW);
   var dpr = Math.min(2, window.devicePixelRatio || 1);
-  canvas.width = Math.floor(cssW * dpr);
-  canvas.height = Math.floor(cssH * dpr);
+  canvas.width = Math.max(1, Math.floor(drawW * dpr));
+  canvas.height = Math.max(1, Math.floor(cssH * dpr));
   var g = canvas.getContext('2d');
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, cssW, cssH);
-  if (clip.buffer && clip.kind !== 'pattern') {
-    drawWave(g, cssW, cssH, clip.buffer);
-    return;
+  g.clearRect(0, 0, drawW, cssH);
+  if (clip.sections && clip.kind === 'pattern') {
+    var durBeats = clip.durationBeats || 1;
+    g.strokeStyle = 'rgba(255,255,255,0.16)';
+    g.lineWidth = 1;
+    for (var s = 0; s < clip.sections.length; s++) {
+      var x = ((clip.sections[s].startBeat - (clip.offsetBeats || 0)) / durBeats) * drawW;
+      if (x <= 1 || x >= drawW - 1) continue;
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.lineTo(x, cssH);
+      g.stroke();
+    }
   }
+  if (clip.buffer && clip.kind !== 'pattern') { drawWave(g, drawW, cssH, clip.buffer); return; }
   if (!clip.events) return;
   var dur = clip.durationBeats || 1;
-  if (clip.role === 'drums') {
+  var off = clip.offsetBeats || 0;
+  if (clip.role === 'drums' || clip.kind === 'pattern' && clip.events[0] && clip.events[0].kind === 'drum') {
     var colors = { kick: '#f0d2a0', snare: '#f4f4f4', clap: '#f4f4f4', hat: '#e39b3a', openhat: '#ffe0b8', rim: '#9ec0e8', tom: '#e09a8a', shaker: '#b7d7a8' };
-    for (var i = 0; i < clip.events.length; i++) {
+    var stride = Math.max(1, Math.ceil(clip.events.length / 5000));
+    for (var i = 0; i < clip.events.length; i += stride) {
       var ev = clip.events[i];
-      var x = (ev.beat / dur) * cssW;
+      if (!ev.drum) continue;
+      if (ev.beat < off || ev.beat > off + dur) continue;
+      var x = ((ev.beat - off) / dur) * drawW;
       g.fillStyle = colors[ev.drum] || '#fff';
       var h = 4 + (ev.vel || 0.5) * (cssH - 10);
-      g.fillRect(x, cssH - h - 2, Math.max(1.5, cssW / (dur * 16)), h);
+      g.fillRect(x, cssH - h - 2, Math.max(1, drawW / (dur * 16)), h);
     }
     return;
   }
-  var minM = 40;
-  var maxM = 84;
-  for (var a = 0; a < clip.events.length; a++) {
+  var minM = 40, maxM = 84, a, m;
+  for (a = 0; a < clip.events.length; a++) {
     var midis = clip.events[a].midis || [];
-    for (var m = 0; m < midis.length; m++) {
+    for (m = 0; m < midis.length; m++) {
       if (midis[m] < minM) minM = midis[m];
       if (midis[m] > maxM) maxM = midis[m];
     }
@@ -1786,8 +2774,9 @@ function drawClip(canvas, clip) {
   g.fillStyle = 'rgba(255,236,214,0.92)';
   for (a = 0; a < clip.events.length; a++) {
     var note = clip.events[a];
-    var nx = (note.beat / dur) * cssW;
-    var nw = Math.max(2, ((note.dur || 0.25) / dur) * cssW - 1);
+    if (note.beat < off || note.beat > off + dur) continue;
+    var nx = ((note.beat - off) / dur) * drawW;
+    var nw = Math.max(1.5, ((note.dur || 0.25) / dur) * drawW);
     var notes = note.midis || [];
     for (m = 0; m < notes.length; m++) {
       var y = ((maxM - notes[m]) / span) * (cssH - 8) + 3;
@@ -1795,18 +2784,16 @@ function drawClip(canvas, clip) {
     }
   }
 }
-
 function drawWave(g, w, h, buffer) {
   var data = buffer.getChannelData(0);
-  var step = Math.max(1, Math.floor(data.length / w));
+  var step = Math.max(1, Math.floor(data.length / Math.max(1, w)));
   g.strokeStyle = 'rgba(214,240,214,0.92)';
   g.lineWidth = 1;
   g.beginPath();
   for (var x = 0; x < w; x++) {
-    var min = 1;
-    var max = -1;
+    var min = 1, max = -1;
     var start = x * step;
-    var hop = Math.max(1, Math.floor(step / 24));
+    var hop = Math.max(1, Math.floor(step / 16));
     for (var i = 0; i < step; i += hop) {
       var v = data[start + i] || 0;
       if (v < min) min = v;
@@ -1817,7 +2804,6 @@ function drawWave(g, w, h, buffer) {
   }
   g.stroke();
 }
-
 function layoutClips() {
   document.querySelectorAll('.clip').forEach(function (node) {
     if (node.classList.contains('ghost')) return;
@@ -1825,20 +2811,23 @@ function layoutClips() {
     if (!clip) return;
     var dur = clipDurationBeats(clip);
     node.style.left = (clip.startBeat * PPB) + 'px';
-    node.style.width = Math.max(10, dur * PPB) + 'px';
-    var vid = node.querySelector('video');
-    if (vid) vid.dataset.dur = String(dur);
+    node.style.width = Math.max(12, dur * PPB) + 'px';
   });
   syncTimelineVars();
+  placePlayhead();
 }
-
 function paintSelection() {
   document.querySelectorAll('.clip').forEach(function (node) {
     node.classList.toggle('selected', node.dataset.id === selectedClipId);
   });
-  el.deleteClip.disabled = !selectedClipId;
+  var has = !!(selectedClipId && findClip(selectedClipId));
+  el.deleteClip.disabled = !has;
+  el.splitBtn.disabled = !has;
+  el.dupBtn.disabled = !has;
+  el.copyBtn.disabled = !has;
+  el.pasteBtn.disabled = !clipboard;
+  syncEditor();
 }
-
 function paintAudibility() {
   for (var i = 0; i < tracks.length; i++) {
     var track = tracks[i];
@@ -1853,96 +2842,78 @@ function paintAudibility() {
     if (solo) solo.classList.toggle('on', track.solo);
   }
 }
-
+function refreshAudible() {
+  paintAudibility();
+  paintMixerButtons();
+  for (var i = 0; i < tracks.length; i++) applyStrip(tracks[i]);
+}
 function ctrlWidth() {
   var spacer = document.querySelector('.ruler-spacer');
-  return spacer ? spacer.offsetWidth : 300;
+  return spacer ? spacer.offsetWidth : 360;
 }
-
 function placePlayhead() {
   var beat = playing ? displayBeat() : positionBeat;
-  el.playhead.style.left = (ctrlWidth() + beat * PPB) + 'px';
-  el.playhead.style.height = Math.max(el.board.scrollHeight, el.board.clientHeight) + 'px';
+  var ctrl = ctrlWidth();
+  el.playhead.style.left = (ctrl + beat * PPB) + 'px';
+  var h = Math.max(el.board.scrollHeight, el.board.clientHeight);
+  el.playhead.style.height = h + 'px';
   el.pos.textContent = formatPos(beat);
+  if (el.loopShade) {
+    var len = Math.max(0, loopEndBeat - loopStartBeat);
+    el.loopShade.style.left = (ctrl + loopStartBeat * PPB) + 'px';
+    el.loopShade.style.width = (len * PPB) + 'px';
+    el.loopShade.style.height = h + 'px';
+    el.loopShade.style.opacity = loopOn ? '1' : '0.35';
+  }
 }
-
-function updatePlayhead() {
-  placePlayhead();
-  syncTimelineVars();
-}
-
+function updatePlayhead() { placePlayhead(); }
 function followPlayhead() {
-  if (!playing) return;
-  var x = ctrlWidth() + (playing ? displayBeat() : positionBeat) * PPB;
+  if (!playing || viewMode !== 'board') return;
+  var x = ctrlWidth() + displayBeat() * PPB;
   var sl = el.board.scrollLeft;
   var view = el.board.clientWidth;
   if (x > sl + view - 48) el.board.scrollLeft = x - view * 0.35;
   else if (x < sl + ctrlWidth()) el.board.scrollLeft = Math.max(0, x - ctrlWidth() - 24);
 }
-
 function seek(beat) {
-  if (isRecording()) {
-    setStatus('Stop recording before moving the playhead.', 'warn');
-    return;
-  }
-  var arr = arrangementBeats();
-  var b = clamp(beat, 0, Math.max(0, arr - 0.001));
+  if (isRecording() || countingIn) { setStatus('Stop recording before moving the playhead.', 'warn'); return; }
+  var b = clamp(beat, 0, Math.max(0, timelineBeats() - 0.001));
+  if (loopOn && b >= loopEndBeat) b = loopStartBeat;
   if (playing && ctx) {
     silence();
-    ensureBus();
-    originAudioTime = ctx.currentTime + 0.05;
+    originAudioTime = ctx.currentTime + 0.04;
     originBeat = b;
     positionBeat = b;
-    scheduled = new Set();
-  } else {
-    positionBeat = b;
-  }
+    audioGen = currentLoopGen(b);
+    scheduleWindow();
+  } else positionBeat = b;
   updatePlayhead();
   syncVideos();
 }
-
-function frame() {
-  requestAnimationFrame(frame);
-  if (playing && isRecording() && !loopOn && (unwrappedBeat() - recStartUnwrapped) >= 64 * 4) {
-    transportStop(false);
-    return;
+function readAnalyser(analyser) {
+  if (!analyser) return 0;
+  var data = new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(data);
+  var peak = 0;
+  for (var s = 0; s < data.length; s++) {
+    var v = Math.abs(data[s] - 128) / 128;
+    if (v > peak) peak = v;
   }
-  if (playing && !loopOn && !isRecording() && unwrappedBeat() >= arrangementBeats()) {
-    transportStop(false);
-    return;
-  }
-  if (playing && loopOn && isRecording()) {
-    var elapsed = unwrappedBeat() - recStartUnwrapped;
-    var maxDur = arrangementBeats() - recStartDisplay;
-    if (elapsed >= maxDur - 0.03) finalizeRecording(recStartDisplay + maxDur, true);
-  }
-  updatePlayhead();
-  updateMeters();
-  syncVideos();
-  updateGhosts();
-  followPlayhead();
+  return peak;
 }
-
 function updateMeters() {
   for (var i = 0; i < tracks.length; i++) {
     var track = tracks[i];
-    var span = document.querySelector('.track[data-id="' + track.id + '"] .meter > span');
-    if (!span) continue;
     var level = 0;
-    if (track.armed && track.analyser) {
-      var data = new Uint8Array(track.analyser.fftSize);
-      track.analyser.getByteTimeDomainData(data);
-      var peak = 0;
-      for (var s = 0; s < data.length; s++) {
-        var v = Math.abs(data[s] - 128) / 128;
-        if (v > peak) peak = v;
-      }
-      level = peak;
+    if (track.armed && track.analyser) level = readAnalyser(track.analyser);
+    else if (playing) {
+      var strip = strips.get(track.id);
+      if (strip) level = readAnalyser(strip.analyser);
     }
-    span.style.width = Math.min(100, level * 260) + '%';
+    var nodes = document.querySelectorAll('[data-meter="' + track.id + '"]');
+    for (var n = 0; n < nodes.length; n++) nodes[n].style.width = Math.min(100, level * 240) + '%';
   }
 }
-
 function syncVideos() {
   var beat = playing ? displayBeat() : positionBeat;
   document.querySelectorAll('video.clip-video').forEach(function (v) {
@@ -1956,39 +2927,300 @@ function syncVideos() {
       v.muted = !trackAudible(track);
       try { v.volume = clamp(track.volume * masterVol, 0, 1); } catch (e) {}
     }
-    var start = clip.startBeat;
-    var local = (beat - start) * (60 / bpm);
-    var durSec = clipDurationBeats(clip) * (60 / bpm);
+    var local = (beat - clip.startBeat) * (60 / bpm);
+    var durSec = clipDurationSec(clip);
     if (!(local >= 0 && local < durSec - 0.02)) {
       if (!v.paused) v.pause();
       return;
     }
     if (isFinite(v.duration) && v.duration > 0) local = Math.min(local, Math.max(0, v.duration - 0.05));
-    if (Math.abs((v.currentTime || 0) - local) > 0.18) {
-      try { v.currentTime = local; } catch (e2) {}
-    }
+    if (Math.abs((v.currentTime || 0) - local) > 0.2) { try { v.currentTime = local; } catch (e2) {} }
     if (playing) { if (v.paused) v.play().catch(function () {}); }
     else if (!v.paused) v.pause();
   });
 }
-
 function updateGhosts() {
   for (var i = 0; i < tracks.length; i++) {
     var track = tracks[i];
     var ghost = document.querySelector('.clip.ghost[data-track="' + track.id + '"]');
-    if (!track.capturing) {
-      if (ghost) ghost.remove();
-      continue;
-    }
-    if (!ghost) continue;
-    var beatNow = playing ? (loopOn ? Math.min(arrangementBeats(), recStartDisplay + (unwrappedBeat() - recStartUnwrapped)) : unwrappedBeat()) : positionBeat;
+    if (!track.capturing || !ghost) continue;
+    var beatNow = playing ? displayBeat() : positionBeat;
     var dur = Math.max(0.05, beatNow - track.recordStartBeat);
     ghost.style.width = Math.max(8, dur * PPB) + 'px';
   }
 }
-
 function removeGhosts() {
   document.querySelectorAll('.clip.ghost').forEach(function (g) { g.remove(); });
+}
+function frame() {
+  requestAnimationFrame(frame);
+  if (playing && isRecording() && !loopOn && (linearBeat() - recStartUnwrapped) >= bpm * 10) {
+    transportStop(false).catch(function (e) { setStatus(e.message || 'Stop failed.', 'warn'); });
+    return;
+  }
+  if (playing && !loopOn && !isRecording() && linearBeat() >= arrangementBeats()) {
+    transportStop(false).catch(function (e) { setStatus(e.message || 'Stop failed.', 'warn'); });
+    return;
+  }
+  if (playing && loopOn && isRecording() && linearBeat() >= loopEndBeat - 0.03) {
+    finalizeRecording(loopEndBeat, true).catch(function (e) { setStatus(e.message || 'Recording failed.', 'warn'); });
+  }
+  updatePlayhead();
+  updateMeters();
+  syncVideos();
+  updateGhosts();
+  followPlayhead();
+}
+
+function renderMixer() {
+  var html = '';
+  for (var i = 0; i < tracks.length; i++) {
+    var t = tracks[i];
+    var color = defaultColor(t);
+    html += '<div class="mstrip' + (trackAudible(t) ? '' : ' silent') + '" data-id="' + t.id + '">';
+    html += '<div class="mcolor" style="background:' + color + '"></div>';
+    html += '<div class="mname">' + esc(t.name) + '</div>';
+    html += '<label class="mini">Pan<input class="mpan" type="range" min="-1" max="1" step="0.01" value="' + (t.pan || 0) + '" aria-label="Pan"></label>';
+    html += '<label class="mini">Low<input class="eq-low" type="range" min="-12" max="12" step="0.5" value="' + (t.eqLow || 0) + '" aria-label="Low EQ"></label>';
+    html += '<label class="mini">Mid<input class="eq-mid" type="range" min="-12" max="12" step="0.5" value="' + (t.eqMid || 0) + '" aria-label="Mid EQ"></label>';
+    html += '<label class="mini">High<input class="eq-high" type="range" min="-12" max="12" step="0.5" value="' + (t.eqHigh || 0) + '" aria-label="High EQ"></label>';
+    html += '<div class="mrow"><button type="button" class="comp' + (t.compOn ? ' on' : '') + '">Comp</button></div>';
+    html += '<label class="mini">Thr<input class="comp-thr" type="range" min="-50" max="0" step="1" value="' + (t.compThreshold == null ? -24 : t.compThreshold) + '" aria-label="Compressor threshold"></label>';
+    html += '<label class="mini">Ratio<input class="comp-ratio" type="range" min="1" max="20" step="0.5" value="' + (t.compRatio == null ? 4 : t.compRatio) + '" aria-label="Compressor ratio"></label>';
+    html += '<label class="mini">Rev<input class="send-rev" type="range" min="0" max="1" step="0.01" value="' + (t.reverbSend || 0) + '" aria-label="Reverb send"></label>';
+    html += '<label class="mini">Dly<input class="send-dly" type="range" min="0" max="1" step="0.01" value="' + (t.delaySend || 0) + '" aria-label="Delay send"></label>';
+    html += '<div class="mrow">';
+    html += '<button type="button" class="mute' + (t.muted ? ' on' : '') + '" aria-label="Mute">M</button>';
+    html += '<button type="button" class="solo' + (t.solo ? ' on' : '') + '" aria-label="Solo">S</button>';
+    html += '</div>';
+    html += '<input class="vfader mfader" type="range" min="0" max="1" step="0.01" value="' + t.volume + '" aria-label="Fader">';
+    html += '<div class="meter" aria-hidden="true"><span data-meter="' + t.id + '"></span></div>';
+    html += '</div>';
+  }
+  html += '<div class="mstrip master"><div class="mname">Master</div>';
+  html += '<div class="mlimiter">Limiter<br>−1.2 dB · 20:1</div>';
+  html += '<input id="masterFader" class="vfader" type="range" min="0" max="1" step="0.01" value="' + masterVol + '" aria-label="Master fader">';
+  html += '<div class="mname" id="masterMixOut">' + Math.round(masterVol * 100) + '</div></div>';
+  el.mixer.innerHTML = html;
+}
+function paintMixerButtons() {
+  document.querySelectorAll('.mstrip[data-id]').forEach(function (node) {
+    var track = getTrack(node.dataset.id);
+    if (!track) return;
+    node.classList.toggle('silent', !trackAudible(track));
+    var mute = node.querySelector('.mute');
+    var solo = node.querySelector('.solo');
+    var comp = node.querySelector('.comp');
+    if (mute) mute.classList.toggle('on', !!track.muted);
+    if (solo) solo.classList.toggle('on', !!track.solo);
+    if (comp) comp.classList.toggle('on', !!track.compOn);
+  });
+}
+function setView(mode) {
+  viewMode = mode === 'mixer' ? 'mixer' : 'board';
+  document.body.classList.toggle('view-mixer', viewMode === 'mixer');
+  el.boardViewBtn.classList.toggle('on', viewMode === 'board');
+  el.mixViewBtn.classList.toggle('on', viewMode === 'mixer');
+  el.boardViewBtn.setAttribute('aria-pressed', viewMode === 'board' ? 'true' : 'false');
+  el.mixViewBtn.setAttribute('aria-pressed', viewMode === 'mixer' ? 'true' : 'false');
+  if (viewMode === 'mixer') renderMixer();
+}
+function syncTransportControls() {
+  el.bpmNum.value = String(bpm);
+  el.bpmRange.value = String(bpm);
+  el.masterVol.value = String(masterVol);
+  el.masterOut.textContent = String(Math.round(masterVol * 100));
+  if (masterChain && ctx) masterChain.fader.gain.value = masterVol;
+  el.zoomRange.value = String(PPB);
+  document.documentElement.style.setProperty('--ppb', PPB + 'px');
+  el.snapBtn.classList.toggle('on', snapToBar);
+  el.snapBtn.textContent = snapToBar ? 'Snap On' : 'Snap';
+  el.snapBtn.setAttribute('aria-pressed', snapToBar ? 'true' : 'false');
+  el.metroBtn.classList.toggle('on', metronomeOn);
+  el.metroBtn.setAttribute('aria-pressed', metronomeOn ? 'true' : 'false');
+  el.countBtn.classList.toggle('on', countInOn);
+  el.countBtn.setAttribute('aria-pressed', countInOn ? 'true' : 'false');
+  el.monBtn.classList.toggle('on', monitorOn);
+  el.monBtn.textContent = monitorOn ? 'Monitor On' : 'Monitor';
+  el.monBtn.setAttribute('aria-pressed', monitorOn ? 'true' : 'false');
+  paintHistory();
+  paintTransport();
+  updateArrLabel();
+}
+
+function scaleRows(clip) {
+  var intervals = clip.scaleIntervals || [0,2,4,5,7,9,11];
+  var root = clip.rootPc || 0;
+  var lo = clip.role === 'bass' ? 36 : 57;
+  var hi = clip.role === 'bass' ? 62 : 84;
+  var rows = [];
+  for (var m = hi; m >= lo; m--) {
+    var rel = ((m % 12) - (root % 12) + 12) % 12;
+    if (intervals.indexOf(rel) >= 0) rows.push({ midi: m, label: NOTE_NAMES[m % 12] + String(Math.floor(m / 12) - 1) });
+  }
+  return rows;
+}
+function syncEditor() {
+  var clip = findClip(selectedClipId);
+  el.editor.classList.toggle('open', !!clip);
+  el.clipGain.disabled = !clip;
+  el.fadeIn.disabled = !clip;
+  el.fadeOut.disabled = !clip;
+  if (!clip) { editorGeom = null; return; }
+  el.edTitle.textContent = (clip.label || clip.kind) + (clip.role ? ' · ' + clip.role : '');
+  if (document.activeElement !== el.clipGain) el.clipGain.value = String(clip.gain == null ? 1 : clip.gain);
+  if (document.activeElement !== el.fadeIn) el.fadeIn.value = String(clip.fadeIn || 0);
+  if (document.activeElement !== el.fadeOut) el.fadeOut.value = String(clip.fadeOut || 0);
+  var patterned = clip.kind === 'pattern' && clip.events;
+  el.edScroll.style.display = patterned ? 'flex' : 'none';
+  el.edHint.style.display = patterned ? '' : 'none';
+  var hasSections = patterned && clip.sections && clip.sections.length;
+  el.edSection.disabled = !hasSections;
+  if (hasSections) {
+    if (el.edSection.dataset.clip !== clip.id) {
+      var html = '';
+      for (var i = 0; i < clip.sections.length; i++) html += '<option value="' + i + '">' + esc(clip.sections[i].label) + '</option>';
+      el.edSection.innerHTML = html;
+      el.edSection.dataset.clip = clip.id;
+      editorSection = 0;
+      el.edSection.value = '0';
+    }
+  } else el.edSection.innerHTML = '<option value="0">Whole clip</option>';
+  if (patterned) drawEditor();
+}
+function drawEditor() {
+  var clip = findClip(selectedClipId);
+  editorGeom = null;
+  if (!clip || clip.kind !== 'pattern' || !clip.events) return;
+  var rows = clip.role === 'drums'
+    ? DRUM_ROWS.map(function (d) { return { drum: d, label: d }; })
+    : scaleRows(clip);
+  var step0 = 0;
+  var step1 = Math.max(1, Math.round((clip.offsetBeats || 0) + clip.durationBeats) * 4);
+  step0 = Math.round((clip.offsetBeats || 0) * 4);
+  if (clip.sections && clip.sections.length) {
+    var sec = clip.sections[Math.max(0, Math.min(editorSection, clip.sections.length - 1))];
+    var vis0 = clip.offsetBeats || 0;
+    var vis1 = vis0 + clip.durationBeats;
+    var a = Math.max(sec.startBeat, vis0);
+    var b = Math.min(sec.endBeat, vis1);
+    if (b - a < 0.2) { a = vis0; b = vis1; }
+    step0 = Math.round(a * 4);
+    step1 = Math.max(step0 + 1, Math.round(b * 4));
+  }
+  var steps = Math.max(1, step1 - step0);
+  var cellW = 16;
+  var cellH = clip.role === 'drums' ? 22 : 16;
+  var labelW = 74;
+  var on = {};
+  for (var i = 0; i < clip.events.length; i++) {
+    var ev = clip.events[i];
+    var st = Math.round(ev.beat * 4);
+    if (st < step0 || st >= step1) continue;
+    if (ev.drum) on[ev.drum + ':' + st] = 1;
+    else if (ev.midis) for (var m = 0; m < ev.midis.length; m++) on['m' + ev.midis[m] + ':' + st] = 1;
+  }
+  var notes = el.edCanvas;
+  var labels = el.edLabels;
+  notes.width = steps * cellW;
+  notes.height = rows.length * cellH;
+  notes.style.width = notes.width + 'px';
+  notes.style.height = notes.height + 'px';
+  labels.width = labelW;
+  labels.height = notes.height;
+  labels.style.width = labelW + 'px';
+  labels.style.height = notes.height + 'px';
+  var g = notes.getContext('2d');
+  var lg = labels.getContext('2d');
+  lg.fillStyle = '#16161b';
+  lg.fillRect(0, 0, labelW, labels.height);
+  lg.font = '11px system-ui, sans-serif';
+  lg.textBaseline = 'middle';
+  for (var r = 0; r < rows.length; r++) {
+    var y = r * cellH;
+    lg.fillStyle = r % 2 ? '#1c1c22' : '#18181e';
+    lg.fillRect(0, y, labelW, cellH);
+    lg.fillStyle = '#d9d0c4';
+    lg.fillText(rows[r].label, 6, y + cellH / 2);
+    for (var c = 0; c < steps; c++) {
+      var x = c * cellW;
+      var step = step0 + c;
+      var key = rows[r].drum ? (rows[r].drum + ':' + step) : ('m' + rows[r].midi + ':' + step);
+      var active = !!on[key];
+      var barLine = step % 16 === 0;
+      var beatLine = step % 4 === 0;
+      g.fillStyle = active ? '#e39b3a' : (r % 2 ? '#17171c' : '#141418');
+      g.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+      if (!active && beatLine) {
+        g.fillStyle = barLine ? 'rgba(227,155,58,0.35)' : 'rgba(255,255,255,0.06)';
+        g.fillRect(x, y, 1, cellH);
+      }
+    }
+  }
+  editorGeom = { clipId: clip.id, step0: step0, steps: steps, rows: rows, cellW: cellW, cellH: cellH, on: on };
+}
+function toggleCell(clip, step, row) {
+  pushHistory();
+  var beat = step * 0.25;
+  if (row.drum) {
+    var removed = false;
+    for (var i = 0; i < clip.events.length; i++) {
+      var ev = clip.events[i];
+      if (ev.drum === row.drum && Math.round(ev.beat * 4) === step) {
+        clip.events.splice(i, 1);
+        removed = true;
+        break;
+      }
+    }
+    if (!removed) {
+      clip.events.push({ kind: 'drum', drum: row.drum, beat: beat, vel: 0.82 });
+      clip.events.sort(function (a, b) { return a.beat - b.beat; });
+    }
+  } else {
+    var found = false;
+    for (i = 0; i < clip.events.length && !found; i++) {
+      ev = clip.events[i];
+      if (!ev.midis || Math.round(ev.beat * 4) !== step) continue;
+      var mi = ev.midis.indexOf(row.midi);
+      if (mi < 0) continue;
+      ev.midis.splice(mi, 1);
+      if (!ev.midis.length) clip.events.splice(i, 1);
+      found = true;
+    }
+    if (!found) {
+      clip.events.push({
+        kind: 'note',
+        voice: clip.role === 'bass' ? 'bass' : 'poly',
+        beat: beat,
+        dur: clip.role === 'bass' ? 0.45 : 0.36,
+        midis: [row.midi],
+        vel: 0.78
+      });
+      clip.events.sort(function (a, b) { return a.beat - b.beat; });
+    }
+  }
+  resyncPlayback();
+  var node = document.querySelector('.clip[data-id="' + clip.id + '"] canvas');
+  if (node) drawClip(node, clip);
+  drawEditor();
+  queueAutosave();
+}
+function cellCenter(step, drum, midi) {
+  if (!editorGeom) return null;
+  var row = -1;
+  for (var i = 0; i < editorGeom.rows.length; i++) {
+    var r = editorGeom.rows[i];
+    if (drum && r.drum === drum) row = i;
+    if (midi != null && r.midi === midi) row = i;
+  }
+  var col = step - editorGeom.step0;
+  if (row < 0 || col < 0 || col >= editorGeom.steps) return null;
+  var key = drum ? (drum + ':' + step) : ('m' + midi + ':' + step);
+  return {
+    x: col * editorGeom.cellW + editorGeom.cellW / 2,
+    y: row * editorGeom.cellH + editorGeom.cellH / 2,
+    on: !!editorGeom.on[key]
+  };
 }
 
 function attachPreview() {
@@ -2005,7 +3237,6 @@ function attachPreview() {
     el.monitorLabel.textContent = 'Camera preview — arm the video track';
   }
 }
-
 async function refreshDevices() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
   try {
@@ -2013,29 +3244,20 @@ async function refreshDevices() {
     var nextKey = list.map(function (d) { return d.kind + ':' + d.deviceId + ':' + d.label; }).join('|');
     audioInputs = list.filter(function (d) { return d.kind === 'audioinput'; });
     videoInputs = list.filter(function (d) { return d.kind === 'videoinput'; });
-    if (nextKey !== deviceListKey) {
-      deviceListKey = nextKey;
-      renderBoard();
-    }
-  } catch (e) {
-    audioInputs = [];
-    videoInputs = [];
-  }
+    if (nextKey !== deviceListKey) { deviceListKey = nextKey; renderBoard(); }
+  } catch (e) { audioInputs = []; videoInputs = []; }
 }
-
 async function enableMedia() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     setStatus('Camera and microphone are unavailable here. A secure HTTPS page is required. You can still generate beats and play them back.', 'warn');
     return;
   }
   try { ensureAudio(); await ctx.resume(); } catch (e) {}
-  var audioOk = false;
-  var videoOk = false;
+  var audioOk = false, videoOk = false;
   try {
     var both = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
     both.getTracks().forEach(function (t) { t.stop(); });
-    audioOk = true;
-    videoOk = true;
+    audioOk = true; videoOk = true;
   } catch (e) {
     try {
       var mic = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -2054,24 +3276,31 @@ async function enableMedia() {
   else if (videoOk) setStatus('Camera ready. Microphone was denied or is unavailable. You can still generate beats and play them back.', 'warn');
   else setStatus('Camera and microphone access was denied or is unavailable. You can still generate beats and play them back.', 'warn');
 }
-
 function closeInput(track) {
-  if (track.recorder && track.recorder.state !== 'inactive') {
-    try { track.recorder.stop(); } catch (e) {}
-  }
+  if (!track) return;
+  if (track.recorder && track.recorder.state !== 'inactive') { try { track.recorder.stop(); } catch (e) {} }
   track.recorder = null;
   if (track.worklet) { try { track.worklet.disconnect(); } catch (e2) {} track.worklet = null; }
   if (track.analyser) { try { track.analyser.disconnect(); } catch (e3) {} track.analyser = null; }
+  if (track.monitorGain) { try { track.monitorGain.disconnect(); } catch (e6) {} track.monitorGain = null; }
   if (track.sourceNode) { try { track.sourceNode.disconnect(); } catch (e4) {} track.sourceNode = null; }
   if (track.silent) { try { track.silent.disconnect(); } catch (e5) {} track.silent = null; }
-  if (track.stream) {
-    track.stream.getTracks().forEach(function (tr) { tr.stop(); });
-    track.stream = null;
-  }
+  if (track.stream) { track.stream.getTracks().forEach(function (tr) { tr.stop(); }); track.stream = null; }
   track.captureMode = '';
   attachPreview();
 }
-
+function routeMonitor(track) {
+  if (!track || track.generated || !track.sourceNode || !ctx) return;
+  var strip = ensureStrip(track);
+  if (!track.monitorGain) {
+    track.monitorGain = ctx.createGain();
+    track.monitorGain.gain.value = 0;
+    try { track.sourceNode.connect(track.monitorGain); } catch (e) {}
+    track.monitorGain.connect(strip.input);
+  }
+  var on = !!(monitorOn && track.armed);
+  track.monitorGain.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.015);
+}
 async function ensureWorklet() {
   if (workletReady || workletFailed) return;
   try {
@@ -2079,22 +3308,16 @@ async function ensureWorklet() {
     if (!ctx.audioWorklet) throw new Error('no worklet');
     await ctx.audioWorklet.addModule(workletUrl);
     workletReady = true;
-  } catch (e) {
-    workletFailed = true;
-  }
+  } catch (e) { workletFailed = true; }
 }
-
 function pickMime(video) {
   if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
   var types = video
     ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']
     : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
-  for (var i = 0; i < types.length; i++) {
-    if (MediaRecorder.isTypeSupported(types[i])) return types[i];
-  }
+  for (var i = 0; i < types.length; i++) if (MediaRecorder.isTypeSupported(types[i])) return types[i];
   return '';
 }
-
 async function openInput(track) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     track.armed = false;
@@ -2111,9 +3334,8 @@ async function openInput(track) {
     ? { video: track.videoDeviceId ? { deviceId: { exact: track.videoDeviceId } } : true, audio: audioConstraint }
     : { audio: audioConstraint, video: false };
   var stream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia(constraints);
-  } catch (err) {
+  try { stream = await navigator.mediaDevices.getUserMedia(constraints); }
+  catch (err) {
     try {
       if (track.type === 'video') stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
       else stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -2121,13 +3343,9 @@ async function openInput(track) {
       track.armed = false;
       paintAudibility();
       var name = (err2 && err2.name) || (err && err.name) || 'Error';
-      if (name === 'NotAllowedError' || name === 'SecurityError') {
-        setStatus('Camera or microphone access was denied. You can still generate beats and play them back.', 'warn');
-      } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-        setStatus('That camera or microphone is unavailable. Choose another input. Beat generation and playback still work.', 'warn');
-      } else {
-        setStatus('Could not open that input (' + name + '). The rest of the studio still works.', 'warn');
-      }
+      if (name === 'NotAllowedError' || name === 'SecurityError') setStatus('Camera or microphone access was denied. You can still generate beats and play them back.', 'warn');
+      else if (name === 'NotFoundError' || name === 'OverconstrainedError') setStatus('That camera or microphone is unavailable. Choose another input. Beat generation and playback still work.', 'warn');
+      else setStatus('Could not open that input (' + name + '). The rest of the studio still works.', 'warn');
       return false;
     }
   }
@@ -2150,14 +3368,13 @@ async function openInput(track) {
       var node = new AudioWorkletNode(ctx, 'capture-processor');
       track.worklet = node;
       track.captureMode = 'worklet';
-      node.port.onmessage = function (e) {
-        if (track.recording && e.data) track.chunks.push(new Float32Array(e.data));
-      };
+      node.port.onmessage = (function (tr) {
+        return function (e) { if (tr.recording && e.data) tr.chunks.push(new Float32Array(e.data)); };
+      })(track);
       src.connect(node);
       node.connect(silent);
-    } else {
-      track.captureMode = 'recorder';
-    }
+    } else track.captureMode = 'recorder';
+    routeMonitor(track);
   } else if (track.type !== 'video') {
     closeInput(track);
     track.armed = false;
@@ -2169,7 +3386,6 @@ async function openInput(track) {
   paintAudibility();
   return true;
 }
-
 async function toggleArm(track) {
   if (track.generated || track.capturing) return;
   track.armed = !track.armed;
@@ -2181,31 +3397,23 @@ async function toggleArm(track) {
   paintAudibility();
   attachPreview();
 }
-
 function bufferFromChunks(chunks) {
   var length = 0;
   for (var i = 0; i < chunks.length; i++) length += chunks[i].length;
-  if (!ctx || length < ctx.sampleRate * 0.12) return null;
+  if (!ctx || length < ctx.sampleRate * 0.05) return null;
   var buffer = ctx.createBuffer(1, length, ctx.sampleRate);
   var data = buffer.getChannelData(0);
   var o = 0;
-  for (i = 0; i < chunks.length; i++) {
-    data.set(chunks[i], o);
-    o += chunks[i].length;
-  }
+  for (i = 0; i < chunks.length; i++) { data.set(chunks[i], o); o += chunks[i].length; }
   return buffer;
 }
-
 function trimBuffer(buffer, seconds) {
   var n = Math.max(1, Math.min(buffer.length, Math.floor(seconds * buffer.sampleRate)));
   if (n >= buffer.length - 8) return buffer;
   var out = ctx.createBuffer(buffer.numberOfChannels, n, buffer.sampleRate);
-  for (var c = 0; c < buffer.numberOfChannels; c++) {
-    out.getChannelData(c).set(buffer.getChannelData(c).subarray(0, n));
-  }
+  for (var c = 0; c < buffer.numberOfChannels; c++) out.getChannelData(c).set(buffer.getChannelData(c).subarray(0, n));
   return out;
 }
-
 function stopRecorder(rec) {
   return new Promise(function (resolve) {
     if (!rec || rec.state === 'inactive') { resolve(); return; }
@@ -2213,29 +3421,25 @@ function stopRecorder(rec) {
     try { rec.stop(); } catch (e) { resolve(); }
   });
 }
-
 async function blobToAudioBuffer(blob) {
   var raw = await blob.arrayBuffer();
-  var copy = raw.slice(0);
-  return await ctx.decodeAudioData(copy);
+  return await ctx.decodeAudioData(raw.slice(0));
 }
-
-var finalizing = false;
 async function finalizeRecording(endDisplay, keepPlaying) {
   if (finalizing) return;
   var list = tracks.filter(function (t) { return t.capturing; });
   if (!list.length) return;
   finalizing = true;
-  var elapsed = playing && ctx ? (unwrappedBeat() - recStartUnwrapped) : Math.max(0, endDisplay - recStartDisplay);
-  var musicalDur = Math.max(0.12, elapsed);
-  if (loopOn) musicalDur = Math.min(musicalDur, Math.max(0.12, arrangementBeats() - recStartDisplay));
+  var elapsed = playing && ctx ? (linearBeat() - recStartUnwrapped) : Math.max(0, endDisplay - recStartDisplay);
+  var musicalDur = Math.max(0.05, elapsed);
+  if (loopOn) musicalDur = Math.min(musicalDur, Math.max(0.05, loopEndBeat - recStartDisplay));
   for (var i = 0; i < list.length; i++) {
     list[i].capturing = false;
     list[i].recording = false;
     if (list[i].worklet) list[i].worklet.port.postMessage({ rec: false });
   }
   await new Promise(function (r) { setTimeout(r, 40); });
-  var made = 0;
+  var made = [];
   for (i = 0; i < list.length; i++) {
     var track = list[i];
     var videoUrl = null;
@@ -2247,9 +3451,7 @@ async function finalizeRecording(endDisplay, keepPlaying) {
       if (chunks.length) {
         var blob = new Blob(chunks, { type: chunks[0].type || (track.type === 'video' ? 'video/webm' : 'audio/webm') });
         if (track.type === 'video') videoUrl = URL.createObjectURL(blob);
-        if (!track.chunks.length) {
-          try { buffer = await blobToAudioBuffer(blob); } catch (e) { buffer = null; }
-        }
+        if (!track.chunks.length) { try { buffer = await blobToAudioBuffer(blob); } catch (e) { buffer = null; } }
       }
     }
     track.recChunks = [];
@@ -2257,63 +3459,44 @@ async function finalizeRecording(endDisplay, keepPlaying) {
     track.chunks = [];
     if (buffer) buffer = trimBuffer(buffer, musicalDur * (60 / bpm) + 0.02);
     if (!buffer && !videoUrl) continue;
-    var durBeats = buffer ? buffer.duration * (bpm / 60) : musicalDur;
-    var endBeat = track.recordStartBeat + durBeats;
+    var durSec = buffer ? buffer.duration : musicalDur * (60 / bpm);
+    made.push({ track: track, buffer: buffer, videoUrl: videoUrl, durSec: durSec });
+  }
+  if (made.length) pushHistory();
+  for (i = 0; i < made.length; i++) {
+    var item = made[i];
+    if (item.buffer) rememberBuffer(item.buffer);
+    var endBeat = item.track.recordStartBeat + item.durSec * (bpm / 60);
     var barsNeeded = Math.ceil(endBeat / 4);
     if (barsNeeded > loopBars) loopBars = barsNeeded;
-    var clip = {
+    item.track.clips.push({
       id: uid('c'),
-      startBeat: Math.max(0, track.recordStartBeat),
-      durationBeats: Math.max(0.2, durBeats),
-      kind: track.type === 'video' && videoUrl ? 'video' : 'audio',
+      startBeat: Math.max(0, item.track.recordStartBeat),
+      kind: item.track.type === 'video' && item.videoUrl ? 'video' : 'audio',
       role: '',
       events: null,
-      buffer: buffer,
-      videoUrl: videoUrl,
-      label: track.name
-    };
-    track.clips.push(clip);
-    selectedClipId = clip.id;
-    made += 1;
+      buffer: item.buffer,
+      offsetSec: 0,
+      durationSec: Math.max(0.05, item.durSec),
+      videoUrl: item.videoUrl,
+      label: item.track.name,
+      fadeIn: 0, fadeOut: 0, gain: 1
+    });
+    selectedClipId = item.track.clips[item.track.clips.length - 1].id;
   }
   finalizing = false;
   paintTransport();
   renderBoard();
   syncTimelineVars();
-  if (made) {
-    setStatus(keepPlaying
-      ? 'Clip ended at the loop boundary and was added to the armed track.'
-      : 'Recording added to the armed track.', 'ok');
-  } else {
-    setStatus('Recording was too short or the input was silent, so no clip was added.', 'warn');
-  }
+  if (made.length) setStatus(keepPlaying ? 'Punch-in ended at the loop boundary and was added to the armed track.' : 'Recording added to the armed track.', 'ok');
+  else setStatus('Recording was too short, so no clip was added.', 'warn');
   if (!keepPlaying) removeGhosts();
+  queueAutosave();
 }
-
-async function onRecord() {
-  if (isRecording()) {
-    await transportStop(false);
-    return;
-  }
-  var armed = tracks.filter(function (t) { return t.armed && !t.generated; });
-  if (!armed.length) {
-    setStatus('Arm at least one track before recording.', 'warn');
-    return;
-  }
-  for (var i = 0; i < armed.length; i++) {
-    if (!armed[i].stream) {
-      var ok = await openInput(armed[i]);
-      if (!ok) return;
-    }
-  }
-  if (!playing) {
-    if (!loopOn && positionBeat >= arrangementBeats() - 0.05) positionBeat = 0;
-    await onPlay();
-  }
-  if (!playing) return;
-  recStartUnwrapped = unwrappedBeat();
+function beginCapture(armed) {
+  recStartUnwrapped = linearBeat();
   recStartDisplay = displayBeat();
-  for (i = 0; i < armed.length; i++) {
+  for (var i = 0; i < armed.length; i++) {
     var track = armed[i];
     track.chunks = [];
     track.recChunks = [];
@@ -2326,7 +3509,7 @@ async function onRecord() {
       try {
         var rec = mime ? new MediaRecorder(track.stream, { mimeType: mime }) : new MediaRecorder(track.stream);
         track.recorder = rec;
-        rec.ondataavailable = function (e) { if (e.data && e.data.size) track.recChunks.push(e.data); };
+        rec.ondataavailable = (function (tr) { return function (e) { if (e.data && e.data.size) tr.recChunks.push(e.data); }; })(track);
         rec.start(200);
       } catch (e) {
         setStatus('Video capture is unavailable in this browser. Audio from that track will still be recorded when the meter is live.', 'warn');
@@ -2337,11 +3520,9 @@ async function onRecord() {
         var audioStream = new MediaStream(track.stream.getAudioTracks());
         var arec = audioMime ? new MediaRecorder(audioStream, { mimeType: audioMime }) : new MediaRecorder(audioStream);
         track.recorder = arec;
-        arec.ondataavailable = function (e) { if (e.data && e.data.size) track.recChunks.push(e.data); };
+        arec.ondataavailable = (function (tr) { return function (e) { if (e.data && e.data.size) tr.recChunks.push(e.data); }; })(track);
         arec.start(200);
-      } catch (e2) {
-        setStatus('This browser could not open an audio recorder for that microphone.', 'warn');
-      }
+      } catch (e2) { setStatus('This browser could not open an audio recorder for that microphone.', 'warn'); }
     }
     var lane = document.querySelector('.lane[data-id="' + track.id + '"]');
     if (lane && !lane.querySelector('.clip.ghost')) {
@@ -2354,50 +3535,201 @@ async function onRecord() {
     }
   }
   paintTransport();
-  setStatus('Recording armed tracks from the playhead. Press Stop to end the clip.', 'ok');
+  setStatus('Recording from the playhead on armed tracks. Press Stop to punch out.', 'ok');
+}
+async function onRecord() {
+  if (countingIn) {
+    countToken += 1;
+    countingIn = false;
+    setStatus('Count-in cancelled.', 'warn');
+    paintTransport();
+    return;
+  }
+  if (isRecording()) {
+    countToken += 1;
+    await transportStop(false);
+    return;
+  }
+  var armed = tracks.filter(function (t) { return t.armed && !t.generated; });
+  if (!armed.length) { setStatus('Arm at least one track before recording.', 'warn'); return; }
+  for (var i = 0; i < armed.length; i++) {
+    if (!armed[i].stream) {
+      var ok = await openInput(armed[i]);
+      if (!ok) return;
+    }
+  }
+  var token = ++countToken;
+  if (playing) await transportStop(false);
+  if (token !== countToken) return;
+  if (countInOn) {
+    countingIn = true;
+    paintTransport();
+    setStatus('Count-in — one bar, then recording starts at the playhead.', 'ok');
+    ensureAudio();
+    await ctx.resume();
+    var t0 = ctx.currentTime + 0.05;
+    var spb = 60 / bpm;
+    for (var c = 0; c < 4; c++) scheduleClick(t0 + c * spb, c === 0);
+    await new Promise(function (r) { setTimeout(r, spb * 4000 + 30); });
+    countingIn = false;
+    if (token !== countToken) { paintTransport(); return; }
+  }
+  if (!loopOn && positionBeat >= arrangementBeats() - 0.05) positionBeat = 0;
+  await onPlay();
+  if (!playing || token !== countToken) return;
+  beginCapture(armed);
 }
 
+function rulerBeat(e) {
+  var rect = el.ruler.getBoundingClientRect();
+  return (e.clientX - rect.left) / PPB;
+}
+function endDrag() {
+  if (reorder) {
+    var r = reorder;
+    reorder = null;
+    document.querySelectorAll('.track').forEach(function (n) { n.classList.remove('drop-target'); });
+    if (r.moved && r.target !== r.from) {
+      pushHistory();
+      moveTrack(r.from, r.target);
+      renderBoard();
+      if (viewMode === 'mixer') renderMixer();
+      setStatus('Reordered tracks.', 'ok');
+      queueAutosave();
+    }
+    return;
+  }
+  if (!drag) return;
+  var moved = drag.moved;
+  drag = null;
+  if (!moved) { paintSelection(); return; }
+  var prev = arrangementBeats();
+  var endBars = loopBars;
+  tracks.forEach(function (t) {
+    t.clips.forEach(function (c) {
+      var bars = Math.ceil((c.startBeat + clipDurationBeats(c)) / 4);
+      if (bars > endBars) endBars = bars;
+    });
+  });
+  if (endBars > loopBars) loopBars = endBars;
+  growArrangement(prev);
+  if (playing && ctx) resyncPlayback();
+  renderBoard();
+  queueAutosave();
+}
 function bind() {
   el.playBtn.addEventListener('click', function () { onPlay().catch(function (e) { setStatus(e.message || 'Play failed.', 'warn'); }); });
   el.stopBtn.addEventListener('click', function () { onStop().catch(function (e) { setStatus(e.message || 'Stop failed.', 'warn'); }); });
   el.recBtn.addEventListener('click', function () { onRecord().catch(function (e) { setStatus(e.message || 'Record failed.', 'warn'); }); });
   el.generateBtn.addEventListener('click', function () { onGenerate().catch(function (e) { setStatus(e.message || 'Could not generate a beat.', 'warn'); }); });
   el.exportBtn.addEventListener('click', function () { onExport(); });
-  el.enableMedia.addEventListener('click', function () { enableMedia(); });
+  el.enableMedia.addEventListener('click', function () { enableMedia().catch(function (e) { setStatus(e.message || 'Could not enable inputs.', 'warn'); }); });
   el.addTrack.addEventListener('click', addTrack);
+  el.importBtn.addEventListener('click', function () { el.importFile.click(); });
   el.deleteClip.addEventListener('click', deleteSelected);
+  el.splitBtn.addEventListener('click', splitSelected);
+  el.dupBtn.addEventListener('click', duplicateSelected);
+  el.copyBtn.addEventListener('click', copySelected);
+  el.pasteBtn.addEventListener('click', pasteClip);
+  el.undoBtn.addEventListener('click', function () { undo().catch(function (e) { setStatus(e.message || 'Undo failed.', 'warn'); }); });
+  el.redoBtn.addEventListener('click', function () { redo().catch(function (e) { setStatus(e.message || 'Redo failed.', 'warn'); }); });
+  el.saveBtn.addEventListener('click', onSave);
+  el.loadBtn.addEventListener('click', function () { el.loadFile.click(); });
+  el.boardViewBtn.addEventListener('click', function () { setView('board'); });
+  el.mixViewBtn.addEventListener('click', function () { setView('mixer'); });
+  el.snapBtn.addEventListener('click', function () {
+    snapToBar = !snapToBar;
+    syncTransportControls();
+    setStatus(snapToBar ? 'Snap to bar is on.' : 'Snap is on 16th notes.', 'ok');
+  });
+  el.metroBtn.addEventListener('click', function () {
+    metronomeOn = !metronomeOn;
+    syncTransportControls();
+    setStatus(metronomeOn ? 'Metronome on.' : 'Metronome off.', 'ok');
+  });
+  el.countBtn.addEventListener('click', function () {
+    countInOn = !countInOn;
+    syncTransportControls();
+    setStatus(countInOn ? 'Count-in is one bar before the punch.' : 'Count-in off. Record starts at the playhead.', 'ok');
+  });
+  el.monBtn.addEventListener('click', function () {
+    monitorOn = !monitorOn;
+    syncTransportControls();
+    for (var i = 0; i < tracks.length; i++) routeMonitor(tracks[i]);
+    setStatus(monitorOn ? 'Input monitoring is on. Use headphones so the mic does not feed back.' : 'Input monitoring is off.', monitorOn ? 'warn' : 'ok');
+  });
+  el.zoomRange.addEventListener('input', function () {
+    PPB = Number(el.zoomRange.value) || 12;
+    document.documentElement.style.setProperty('--ppb', PPB + 'px');
+    if (zoomRAF) return;
+    zoomRAF = requestAnimationFrame(function () {
+      zoomRAF = 0;
+      renderBoard();
+      drawEditor();
+    });
+  });
   el.loopBtn.addEventListener('click', function () {
     loopOn = !loopOn;
     updateArrLabel();
-    if (playing && ctx) {
-      var pos = displayBeat();
-      silence();
-      ensureBus();
-      originAudioTime = ctx.currentTime + 0.05;
-      originBeat = loopOn ? pos : unwrappedBeat();
-      if (!loopOn) originBeat = pos;
-      positionBeat = pos;
-      scheduled = new Set();
-    }
+    placePlayhead();
+    if (playing && ctx) resyncPlayback();
   });
   el.bpmNum.addEventListener('input', function () { setBpm(el.bpmNum.value, true); });
   el.bpmRange.addEventListener('input', function () { setBpm(el.bpmRange.value, true); });
   el.masterVol.addEventListener('input', function () { setMaster(el.masterVol.value); });
+  el.loadFile.addEventListener('change', function () {
+    var file = el.loadFile.files && el.loadFile.files[0];
+    el.loadFile.value = '';
+    if (!file) return;
+    onLoadFile(file).catch(function (e) { setStatus(e.message || 'Could not load that session.', 'warn'); });
+  });
+  el.importFile.addEventListener('change', function () {
+    var file = el.importFile.files && el.importFile.files[0];
+    el.importFile.value = '';
+    if (!file) return;
+    importAudioFile(file).catch(function (e) { setStatus('Could not import that audio file.', 'warn'); });
+  });
+  el.edSection.addEventListener('change', function () {
+    editorSection = Number(el.edSection.value) || 0;
+    drawEditor();
+  });
+  function bindInspector(node, apply) {
+    node.addEventListener('pointerdown', function () { inspectorHist = false; });
+    node.addEventListener('input', function () {
+      var clip = findClip(selectedClipId);
+      if (!clip) return;
+      if (!inspectorHist) { pushHistory(); inspectorHist = true; }
+      apply(clip, Number(node.value));
+      var fadeL = document.querySelector('.clip.selected .fade-l');
+      var fadeR = document.querySelector('.clip.selected .fade-r');
+      if (fadeL) fadeL.style.left = Math.max(8, (clip.fadeIn || 0) * (bpm / 60) * PPB) + 'px';
+      if (fadeR) fadeR.style.right = Math.max(8, (clip.fadeOut || 0) * (bpm / 60) * PPB) + 'px';
+    });
+    node.addEventListener('change', function () { resyncPlayback(); });
+  }
+  bindInspector(el.clipGain, function (clip, v) { clip.gain = v; });
+  bindInspector(el.fadeIn, function (clip, v) { clip.fadeIn = clamp(v, 0, 2); });
+  bindInspector(el.fadeOut, function (clip, v) { clip.fadeOut = clamp(v, 0, 2); });
+  el.edCanvas.addEventListener('click', function (e) {
+    if (!editorGeom) return;
+    var clip = findClip(selectedClipId);
+    if (!clip) return;
+    var rect = el.edCanvas.getBoundingClientRect();
+    var x = e.clientX - rect.left;
+    var y = e.clientY - rect.top;
+    var col = Math.floor(x / editorGeom.cellW);
+    var row = Math.floor(y / editorGeom.cellH);
+    if (col < 0 || row < 0 || row >= editorGeom.rows.length || col >= editorGeom.steps) return;
+    toggleCell(clip, editorGeom.step0 + col, editorGeom.rows[row]);
+  });
   el.trackList.addEventListener('click', function (e) {
     var trackEl = e.target.closest('.track');
     if (!trackEl) return;
     var track = getTrack(trackEl.dataset.id);
     if (!track) return;
-    if (e.target.closest('.arm')) toggleArm(track);
-    else if (e.target.closest('.mute')) {
-      track.muted = !track.muted;
-      paintAudibility();
-      updateGains();
-    } else if (e.target.closest('.solo')) {
-      track.solo = !track.solo;
-      paintAudibility();
-      updateGains();
-    }
+    if (e.target.closest('.arm')) toggleArm(track).catch(function (err) { setStatus(err.message || 'Could not arm that track.', 'warn'); });
+    else if (e.target.closest('.mute')) { track.muted = !track.muted; refreshAudible(); }
+    else if (e.target.closest('.solo')) { track.solo = !track.solo; refreshAudible(); }
   });
   el.trackList.addEventListener('input', function (e) {
     var trackEl = e.target.closest('.track');
@@ -2405,9 +3737,19 @@ function bind() {
     var track = getTrack(trackEl.dataset.id);
     if (!track) return;
     if (e.target.classList.contains('tname')) track.name = e.target.value;
-    if (e.target.classList.contains('tvol')) {
-      track.volume = Number(e.target.value);
-      updateGains();
+    if (e.target.classList.contains('tvol')) { track.volume = Number(e.target.value); applyStrip(track); }
+    if (e.target.classList.contains('tpan')) {
+      track.pan = Number(e.target.value);
+      applyStrip(track);
+      var mix = document.querySelector('.mstrip[data-id="' + track.id + '"] .mpan');
+      if (mix && document.activeElement !== mix) mix.value = String(track.pan);
+    }
+    if (e.target.classList.contains('tcolor')) {
+      if (!e.target.dataset.hist) { pushHistory(); e.target.dataset.hist = '1'; }
+      track.color = e.target.value;
+      document.querySelectorAll('.track[data-id="' + track.id + '"] .clip').forEach(function (node) {
+        if (!node.classList.contains('ghost')) node.style.background = track.color;
+      });
     }
   });
   el.trackList.addEventListener('change', function (e) {
@@ -2415,221 +3757,345 @@ function bind() {
     if (!trackEl) return;
     var track = getTrack(trackEl.dataset.id);
     if (!track) return;
-    if (track.capturing) {
-      setStatus('Stop recording before changing inputs.', 'warn');
-      renderBoard();
+    if (e.target.classList.contains('tcolor')) e.target.dataset.hist = '';
+    if (e.target.classList.contains('tname')) queueAutosave();
+    if (track.capturing) { setStatus('Stop recording before changing inputs.', 'warn'); renderBoard(); return; }
+    if (e.target.classList.contains('tin-audio')) { track.audioDeviceId = e.target.value; if (track.armed) openInput(track); }
+    if (e.target.classList.contains('tin-video')) { track.videoDeviceId = e.target.value; if (track.armed) openInput(track); }
+  });
+  el.mixer.addEventListener('input', function (e) {
+    if (e.target.id === 'masterFader') {
+      setMaster(e.target.value);
+      var out = document.getElementById('masterMixOut');
+      if (out) out.textContent = String(Math.round(masterVol * 100));
       return;
     }
-    if (e.target.classList.contains('tin-audio')) {
-      track.audioDeviceId = e.target.value;
-      if (track.armed) openInput(track);
-    }
-    if (e.target.classList.contains('tin-video')) {
-      track.videoDeviceId = e.target.value;
-      if (track.armed) openInput(track);
-    }
+    var strip = e.target.closest('.mstrip');
+    if (!strip) return;
+    var track = getTrack(strip.dataset.id);
+    if (!track) return;
+    var cl = e.target.classList;
+    if (cl.contains('mfader')) track.volume = Number(e.target.value);
+    else if (cl.contains('mpan')) track.pan = Number(e.target.value);
+    else if (cl.contains('eq-low')) track.eqLow = Number(e.target.value);
+    else if (cl.contains('eq-mid')) track.eqMid = Number(e.target.value);
+    else if (cl.contains('eq-high')) track.eqHigh = Number(e.target.value);
+    else if (cl.contains('comp-thr')) track.compThreshold = Number(e.target.value);
+    else if (cl.contains('comp-ratio')) track.compRatio = Number(e.target.value);
+    else if (cl.contains('send-rev')) track.reverbSend = Number(e.target.value);
+    else if (cl.contains('send-dly')) track.delaySend = Number(e.target.value);
+    applyStrip(track);
+    var boardVol = document.querySelector('.track[data-id="' + track.id + '"] .tvol');
+    var boardPan = document.querySelector('.track[data-id="' + track.id + '"] .tpan');
+    if (boardVol && document.activeElement !== boardVol) boardVol.value = String(track.volume);
+    if (boardPan && document.activeElement !== boardPan) boardPan.value = String(track.pan || 0);
+  });
+  el.mixer.addEventListener('click', function (e) {
+    var strip = e.target.closest('.mstrip');
+    if (!strip || strip.classList.contains('master')) return;
+    var track = getTrack(strip.dataset.id);
+    if (!track) return;
+    if (e.target.closest('.mute')) { track.muted = !track.muted; refreshAudible(); }
+    else if (e.target.closest('.solo')) { track.solo = !track.solo; refreshAudible(); }
+    else if (e.target.closest('.comp')) { track.compOn = !track.compOn; applyStrip(track); paintMixerButtons(); }
   });
   el.trackList.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.tcolor')) { e.target.dataset.hist = ''; return; }
+    if (e.target.closest('input, select, button') && !e.target.closest('.tgrab')) return;
+    if (e.target.closest('.tgrab')) {
+      var trackEl = e.target.closest('.track');
+      if (!trackEl || isRecording()) return;
+      reorder = { id: trackEl.dataset.id, from: indexOfTrack(trackEl.dataset.id), target: indexOfTrack(trackEl.dataset.id), moved: false };
+      return;
+    }
     var clipEl = e.target.closest('.clip');
     if (clipEl && !clipEl.classList.contains('ghost')) {
       selectedClipId = clipEl.dataset.id;
       paintSelection();
       var clip = findClip(clipEl.dataset.id);
-      if (!clip) return;
-      drag = { id: clip.id, x: e.clientX, orig: clip.startBeat, moved: false, el: clipEl };
+      if (!clip || isRecording()) return;
+      var mode = 'move';
+      if (e.target.closest('.trim-l')) mode = 'trim-l';
+      else if (e.target.closest('.trim-r')) mode = 'trim-r';
+      else if (e.target.closest('.fade-l')) mode = 'fade-l';
+      else if (e.target.closest('.fade-r')) mode = 'fade-r';
+      drag = {
+        mode: mode, id: clip.id, x: e.clientX, moved: false, hist: false, el: clipEl,
+        origStart: clip.startBeat,
+        origDur: clip.durationBeats,
+        origOffset: clip.offsetBeats || 0,
+        origOffsetSec: clip.offsetSec || 0,
+        origDurSec: clip.kind === 'pattern' ? 0 : clipDurationSec(clip),
+        origFadeIn: clip.fadeIn || 0,
+        origFadeOut: clip.fadeOut || 0
+      };
       try { clipEl.setPointerCapture(e.pointerId); } catch (err) {}
       return;
     }
     var lane = e.target.closest('.lane');
-    if (lane) {
+    if (lane && !isRecording()) {
       var rect = lane.getBoundingClientRect();
-      var beat = (e.clientX - rect.left) / PPB;
       selectedClipId = null;
       paintSelection();
-      seek(Math.round(beat * 4) / 4);
+      seek(quantizeBeat((e.clientX - rect.left) / PPB));
     }
   });
   el.trackList.addEventListener('pointermove', function (e) {
+    if (reorder) {
+      var rows = el.trackList.querySelectorAll('.track');
+      var target = tracks.length - 1;
+      for (var i = 0; i < rows.length; i++) {
+        var rect = rows[i].getBoundingClientRect();
+        if (e.clientY < rect.top + rect.height / 2) { target = i; break; }
+      }
+      reorder.target = target;
+      reorder.moved = target !== reorder.from;
+      rows.forEach(function (row, idx) { row.classList.toggle('drop-target', idx === target && reorder.moved); });
+      return;
+    }
     if (!drag) return;
     var dx = e.clientX - drag.x;
     if (Math.abs(dx) > 3) drag.moved = true;
     if (!drag.moved || isRecording()) return;
     var clip = findClip(drag.id);
     if (!clip) return;
-    var next = Math.round((drag.orig + dx / PPB) * 4) / 4;
-    if (next < 0) next = 0;
-    var maxStart = Math.max(0, timelineBeats() - 0.25);
-    if (next > maxStart) next = maxStart;
-    clip.startBeat = next;
-    drag.el.style.left = (next * PPB) + 'px';
-    var vid = drag.el.querySelector('video');
-    if (vid) vid.dataset.start = String(next);
-  });
-  function endDrag() {
-    if (!drag) return;
-    var moved = drag.moved;
-    drag = null;
-    if (moved) {
-      syncTimelineVars();
-      if (playing && ctx) {
-        var pos = displayBeat();
-        silence();
-        ensureBus();
-        originAudioTime = ctx.currentTime + 0.05;
-        originBeat = pos;
-        positionBeat = pos;
-        scheduled = new Set();
-      }
+    if (!drag.hist) { pushHistory(); drag.hist = true; }
+    var dBeat = dx / PPB;
+    if (drag.mode === 'move') {
+      var next = quantizeBeat(drag.origStart + dBeat);
+      if (next < 0) next = 0;
+      var maxStart = Math.max(0, timelineBeats() - 0.25);
+      if (next > maxStart) next = maxStart;
+      clip.startBeat = next;
+      drag.el.style.left = (next * PPB) + 'px';
+      return;
     }
-  }
+    if (drag.mode === 'trim-l' || drag.mode === 'trim-r') {
+      if (clip.kind === 'pattern') {
+        clip.startBeat = drag.origStart;
+        clip.offsetBeats = drag.origOffset;
+        clip.durationBeats = drag.origDur;
+        var edgeBeat = drag.mode === 'trim-l' ? drag.origStart + dBeat : drag.origStart + drag.origDur + dBeat;
+        applyTrim(clip, drag.mode === 'trim-l' ? 'start' : 'end', edgeBeat);
+      } else {
+        clip.startBeat = drag.origStart;
+        clip.offsetSec = drag.origOffsetSec;
+        clip.durationSec = drag.origDurSec;
+        var edge = drag.mode === 'trim-l'
+          ? drag.origStart + dBeat
+          : drag.origStart + drag.origDurSec * (bpm / 60) + dBeat;
+        applyTrim(clip, drag.mode === 'trim-l' ? 'start' : 'end', edge);
+      }
+      drag.el.style.left = (clip.startBeat * PPB) + 'px';
+      drag.el.style.width = Math.max(12, clipDurationBeats(clip) * PPB) + 'px';
+      return;
+    }
+    if (drag.mode === 'fade-l') clip.fadeIn = clamp(drag.origFadeIn + dBeat * (60 / bpm), 0, 2);
+    if (drag.mode === 'fade-r') clip.fadeOut = clamp(drag.origFadeOut - dBeat * (60 / bpm), 0, 2);
+    el.fadeIn.value = String(clip.fadeIn || 0);
+    el.fadeOut.value = String(clip.fadeOut || 0);
+    var h = drag.el.querySelector(drag.mode === 'fade-l' ? '.fade-l' : '.fade-r');
+    if (h) {
+      if (drag.mode === 'fade-l') h.style.left = Math.max(8, clip.fadeIn * (bpm / 60) * PPB) + 'px';
+      else h.style.right = Math.max(8, clip.fadeOut * (bpm / 60) * PPB) + 'px';
+    }
+  });
   el.trackList.addEventListener('pointerup', endDrag);
   el.trackList.addEventListener('pointercancel', endDrag);
-  el.ruler.addEventListener('pointerdown', function (e) {
-    var rect = el.ruler.getBoundingClientRect();
-    var beat = (e.clientX - rect.left) / PPB;
-    seek(Math.round(beat * 4) / 4);
+  window.addEventListener('pointerup', function (e) {
+    if (reorder && !e.target.closest('#trackList')) endDrag();
   });
+  el.ruler.addEventListener('pointerdown', function (e) {
+    if (isRecording() || countingIn) { setStatus('Stop recording before moving the playhead.', 'warn'); return; }
+    rulerDrag = { x: e.clientX, beat: rulerBeat(e), moved: false };
+    try { el.ruler.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  el.ruler.addEventListener('pointermove', function (e) {
+    if (!rulerDrag) return;
+    if (Math.abs(e.clientX - rulerDrag.x) > 4) rulerDrag.moved = true;
+    if (!rulerDrag.moved) return;
+    var beat = rulerBeat(e);
+    var a = quantizeBeat(Math.min(rulerDrag.beat, beat));
+    var b = quantizeBeat(Math.max(rulerDrag.beat, beat));
+    if (a < 0) a = 0;
+    var maxB = timelineBeats();
+    if (b > maxB) b = maxB;
+    if (b - a < 4) b = Math.min(maxB, a + 4);
+    if (b - a < 4) return;
+    loopStartBeat = a;
+    loopEndBeat = b;
+    loopOn = true;
+    updateArrLabel();
+    placePlayhead();
+  });
+  function endRuler() {
+    if (!rulerDrag) return;
+    var moved = rulerDrag.moved;
+    var beat = rulerDrag.beat;
+    rulerDrag = null;
+    if (!moved) seek(quantizeBeat(beat));
+    else {
+      setStatus('Loop ' + formatPos(loopStartBeat) + '–' + formatPos(loopEndBeat) + '.', 'ok');
+      if (playing && ctx) resyncPlayback();
+    }
+  }
+  el.ruler.addEventListener('pointerup', endRuler);
+  el.ruler.addEventListener('pointercancel', endRuler);
   window.addEventListener('keydown', function (e) {
     var tag = (e.target && e.target.tagName || '').toLowerCase();
-    if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+    var typing = tag === 'input' || tag === 'select' || tag === 'textarea';
+    var key = (e.key || '').toLowerCase();
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && key === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) redo().catch(function () {});
+      else undo().catch(function () {});
+      return;
+    }
+    if (typing) return;
+    if ((e.metaKey || e.ctrlKey) && key === 's') { e.preventDefault(); onSave(); return; }
+    if ((e.metaKey || e.ctrlKey) && key === 'c' && selectedClipId) { e.preventDefault(); copySelected(); return; }
+    if ((e.metaKey || e.ctrlKey) && key === 'v') { e.preventDefault(); pasteClip(); return; }
     if (e.code === 'Space') {
       e.preventDefault();
-      if (playing || isRecording()) onStop();
+      if (playing || isRecording() || countingIn) onStop();
       else onPlay();
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedClipId) {
       e.preventDefault();
       deleteSelected();
+    } else if (key === 's' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      splitSelected();
     }
   });
   if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
     navigator.mediaDevices.addEventListener('devicechange', function () { refreshDevices(); });
   }
 }
-
 function snapshot() {
+  var sec = arrangementBeats() * (60 / bpm);
   return {
+    version: 3,
     bpm: bpm,
     loopOn: loopOn,
     loopBars: loopBars,
+    loopStartBeat: loopStartBeat,
+    loopEndBeat: loopEndBeat,
     arrangementBeats: arrangementBeats(),
+    durationSeconds: sec,
+    durationLabel: formatClock(sec),
     position: formatPos(playing ? displayBeat() : positionBeat),
     positionBeat: playing ? displayBeat() : positionBeat,
     playing: playing,
     recording: isRecording(),
     status: el.status.textContent,
     master: masterVol,
+    snapToBar: snapToBar,
+    metronomeOn: metronomeOn,
+    countInOn: countInOn,
+    monitorOn: monitorOn,
+    viewMode: viewMode,
     trackCount: tracks.length,
     tracks: tracks.map(function (t) {
       return {
-        id: t.id,
-        name: t.name,
-        type: t.type,
-        generated: t.generated,
-        role: t.role,
-        armed: t.armed,
-        muted: t.muted,
-        solo: t.solo,
-        volume: t.volume,
+        id: t.id, name: t.name, type: t.type, generated: t.generated, role: t.role,
+        armed: t.armed, muted: t.muted, solo: t.solo, volume: t.volume, pan: t.pan || 0,
+        eqLow: t.eqLow || 0, eqMid: t.eqMid || 0, eqHigh: t.eqHigh || 0,
+        compOn: !!t.compOn, compThreshold: t.compThreshold, compRatio: t.compRatio,
+        reverbSend: t.reverbSend || 0, delaySend: t.delaySend || 0, color: t.color || defaultColor(t),
         audible: trackAudible(t),
         clips: t.clips.map(function (c) {
           return {
-            id: c.id,
-            kind: c.kind,
-            role: c.role,
-            startBeat: c.startBeat,
-            durationBeats: clipDurationBeats(c),
+            id: c.id, kind: c.kind, role: c.role, label: c.label,
+            startBeat: c.startBeat, durationBeats: clipDurationBeats(c),
+            durationSec: clipDurationSec(c),
+            offsetBeats: c.offsetBeats || 0, offsetSec: c.offsetSec || 0,
+            fadeIn: c.fadeIn || 0, fadeOut: c.fadeOut || 0, gain: c.gain == null ? 1 : c.gain,
             events: c.events ? c.events.length : 0
           };
         })
       };
     }),
     lastBeat: lastBeat ? {
-      bpm: lastBeat.bpm,
-      bars: lastBeat.bars,
-      root: NOTE_NAMES[lastBeat.rootPc],
-      scaleName: lastBeat.scaleName,
-      style: lastBeat.style,
-      backbeat: lastBeat.backbeat,
-      perc: lastBeat.perc,
-      harmonyMode: lastBeat.harmonyMode,
-      swingMode: lastBeat.swingMode,
-      swingAmt: lastBeat.swingAmt,
-      seed: lastBeat.seed,
-      drums: lastBeat.drumEvents.length,
-      bass: lastBeat.bassEvents.length,
-      harmony: lastBeat.harmonyEvents.length,
-      densities: lastBeat.densities
+      bpm: lastBeat.bpm, bars: lastBeat.bars, seconds: lastBeat.seconds,
+      root: NOTE_NAMES[lastBeat.rootPc], scaleName: lastBeat.scaleName,
+      style: lastBeat.style, backbeat: lastBeat.backbeat, perc: lastBeat.perc,
+      harmonyMode: lastBeat.harmonyMode, swingMode: lastBeat.swingMode,
+      fillVoice: lastBeat.fillVoice, seed: lastBeat.seed, signature: lastBeat.signature,
+      sections: lastBeat.sections,
+      drums: voiceCount('drums'), bass: voiceCount('bass'), harmony: voiceCount('harmony')
     } : null
   };
 }
-
 async function analyze() {
-  var savedBpm = bpm;
-  var drumsBuf = await renderOffline({ onlyRole: 'drums', maxSeconds: 10 });
-  var bassBuf = await renderOffline({ onlyRole: 'bass', maxSeconds: 10 });
-  var harmBuf = await renderOffline({ onlyRole: 'harmony', maxSeconds: 10 });
-  var full = await renderOffline({ maxSeconds: 10 });
-  bpm = savedBpm;
-  var kick = lastBeat ? hitsLand(drumsBuf, lastBeat.drumEvents, 'kick') : { pass: false, checked: 0, ok: 0 };
-  var bass = lastBeat ? hitsLand(bassBuf, lastBeat.bassEvents, null, 'bass') : { pass: false, checked: 0, ok: 0 };
-  var harm = lastBeat ? hitsLand(harmBuf, lastBeat.harmonyEvents, null, 'poly') : { pass: false, checked: 0, ok: 0 };
+  var start = 0;
+  if (lastBeat && lastBeat.sections) {
+    for (var i = 0; i < lastBeat.sections.length; i++) {
+      if (lastBeat.sections[i].id === 'chorus') start = lastBeat.sections[i].startBeat;
+    }
+  }
+  var full = await renderOffline({ maxSeconds: 6, startBeat: start });
   return {
+    startBeat: start,
+    full: bandEnergy(full),
+    kicks: voiceCount('drums', 'kick'),
     bpm: bpm,
-    kick: kick,
-    bass: bass,
-    harmony: harm,
-    voices: {
-      drums: bufferStats(drumsBuf),
-      bass: bufferStats(bassBuf),
-      harmony: bufferStats(harmBuf)
-    },
-    full: bufferStats(full)
+    bars: lastBeat && lastBeat.bars,
+    seconds: lastBeat && lastBeat.seconds
   };
 }
-
 function cacheEls() {
-  el.pos = document.getElementById('pos');
-  el.bpmNum = document.getElementById('bpmNum');
-  el.bpmRange = document.getElementById('bpmRange');
-  el.loopBtn = document.getElementById('loopBtn');
-  el.masterVol = document.getElementById('masterVol');
-  el.masterOut = document.getElementById('masterOut');
-  el.status = document.getElementById('status');
-  el.playBtn = document.getElementById('playBtn');
-  el.stopBtn = document.getElementById('stopBtn');
-  el.recBtn = document.getElementById('recBtn');
-  el.generateBtn = document.getElementById('generateBtn');
-  el.exportBtn = document.getElementById('exportBtn');
-  el.enableMedia = document.getElementById('enableMedia');
-  el.addTrack = document.getElementById('addTrack');
-  el.deleteClip = document.getElementById('deleteClip');
-  el.arrLabel = document.getElementById('arrLabel');
-  el.playhead = document.getElementById('playhead');
-  el.trackList = document.getElementById('trackList');
-  el.ruler = document.getElementById('ruler');
-  el.board = document.getElementById('boardScroll');
-  el.preview = document.getElementById('preview');
-  el.monitorLabel = document.getElementById('monitorLabel');
+  ['pos','bpmNum','bpmRange','loopBtn','masterVol','masterOut','status','playBtn','stopBtn','recBtn','generateBtn','genDur','exportBtn','enableMedia','addTrack','importBtn','deleteClip','splitBtn','dupBtn','copyBtn','pasteBtn','snapBtn','zoomRange','metroBtn','countBtn','monBtn','boardViewBtn','mixViewBtn','undoBtn','redoBtn','saveBtn','loadBtn','arrLabel','playhead','loopShade','trackList','ruler','board','preview','monitorLabel','mixer','editor','edTitle','edSection','edCanvas','edLabels','edScroll','edHint','clipGain','fadeIn','fadeOut','loadFile','importFile'].forEach(function (id) {
+    var nodeId = id === 'board' ? 'boardScroll' : id;
+    el[id] = document.getElementById(nodeId);
+  });
 }
-
+function restoreAutosaveSync() {
+  var text = null;
+  try { text = localStorage.getItem(AUTOSAVE_KEY); } catch (e) { return false; }
+  if (!text) return false;
+  var obj = JSON.parse(text);
+  if (!obj || obj.v !== 3 || !obj.tracks) return false;
+  historyLock = true;
+  try { applySessionObject(obj); }
+  finally { historyLock = false; }
+  setStatus('Restored the autosaved session.', 'ok');
+  return true;
+}
 function init() {
   cacheEls();
-  document.documentElement.style.setProperty('--ppb', PPB + 'px');
-  tracks = defaultTracks();
   bind();
-  renderBoard();
-  updatePlayhead();
+  var restored = false;
+  try { restored = restoreAutosaveSync(); } catch (e) { restored = false; tracks = []; }
+  if (!restored) {
+    tracks = defaultTracks();
+    syncTransportControls();
+    renderBoard();
+    updatePlayhead();
+  }
   requestAnimationFrame(frame);
   refreshDevices();
 }
-
 window.__songtriad = {
+  version: 3,
   snapshot: snapshot,
   analyze: analyze,
-  previewBeat: function () { return createBeat(randomSeed()); },
+  previewBeat: function (seed) { return createBeat(seed == null ? randomSeed() : seed); },
+  measure: async function (options) {
+    var buf = await renderOffline(options || {});
+    var stats = bandEnergy(buf);
+    stats.notes = buf.__noteCount || 0;
+    stats.seconds = buf.duration;
+    return stats;
+  },
+  voiceCount: voiceCount,
+  hitTimes: function (E, b0, b1) { return linearTimesForMusical(E, b0, b1); },
+  cellCenter: cellCenter,
+  editorInfo: function () { return editorGeom; },
+  errors: function () { return window.__songtriadErrors.slice(); },
+  lastSession: function () { return lastSessionText; },
+  lastExport: function () { return lastExport; },
   denialMessage: 'Camera and microphone access was denied or is unavailable. You can still generate beats and play them back.'
 };
-
 init();
 </script>
 </body>
